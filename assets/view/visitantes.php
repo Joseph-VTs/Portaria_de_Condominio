@@ -1,8 +1,10 @@
 <?php
+
 declare(strict_types=1);
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,6 +12,7 @@ declare(strict_types=1);
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/viewPages.css">
 </head>
+
 <body>
     <header>
         <a href="../../index.html">Início</a>
@@ -58,8 +61,8 @@ declare(strict_types=1);
             <fieldset>
                 <legend>Destino</legend>
 
-                <div>
-                    <div>
+                <div class="destino-linha">
+                    <div class="destino-campo">
                         <label for="filtroRuaDestino">1. Rua</label>
                         <select id="filtroRuaDestino">
                             <option value="">Todas as Ruas</option>
@@ -67,39 +70,39 @@ declare(strict_types=1);
                     </div>
                 </div>
 
-                <div>
-                    <div>
-                        <label for="selectPessoaDestino">2. Pessoa da Rua</label>
-                        <select id="selectPessoaDestino">
-                            <option value="">Todas as Pessoas</option>
+                <div class="destino-linha">
+                    <div class="destino-campo destino-campo-busca">
+                        <label for="filtroNomeDestino">2. Pessoa (digite para buscar)</label>
+                        <input type="text" placeholder="Digite o nome da pessoa..." id="filtroNomeDestino" autocomplete="off">
+                        <div id="listaSugestoesPessoa" class="sugestoes-pessoa escondido" role="listbox"></div>
+                    </div>
+                </div>
+
+                <div class="destino-linha destino-linha-tripla">
+                    <div class="destino-campo">
+                        <label for="selectCasaDestino">3. Nº da Casa</label>
+                        <select id="selectCasaDestino">
+                            <option value="">Todos</option>
                         </select>
                     </div>
 
-                    <div>
-                        <label for="filtroNomeDestino">Buscar Nome</label>
-                        <input type="text" placeholder="Digite para filtrar o nome..." id="filtroNomeDestino">
+                    <div class="destino-campo">
+                        <label for="selectBlocoDestino">Bloco</label>
+                        <select id="selectBlocoDestino">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+
+                    <div class="destino-campo">
+                        <label for="selectLoteDestino">Nº do Lote</label>
+                        <select id="selectLoteDestino">
+                            <option value="">Todos</option>
+                        </select>
                     </div>
                 </div>
 
-                <div>
-                    <div>
-                        <label for="filtroCasaDestino">3. Nº da Casa</label>
-                        <input type="text" placeholder="Ex.: 104" id="filtroCasaDestino" maxlength="45">
-                    </div>
-
-                    <div>
-                        <label for="filtroLoteDestino">Nº do Lote</label>
-                        <input type="number" placeholder="Ex.: 12" id="filtroLoteDestino" min="1">
-                    </div>
-
-                    <div>
-                        <label for="filtroBlocoDestino">Bloco</label>
-                        <input type="text" placeholder="Ex.: A" id="filtroBlocoDestino" maxlength="1">
-                    </div>
-                </div>
-
-                <div>
-                    <div>
+                <div class="destino-linha">
+                    <div class="destino-campo">
                         <label for="selectDestinoLote">Destino Final</label>
                         <select id="selectDestinoLote" name="id_lote_destino" required>
                             <option value="">Selecione o destino</option>
@@ -107,7 +110,7 @@ declare(strict_types=1);
                     </div>
                 </div>
 
-                <div>
+                <div class="destino-linha">
                     <div id="resumoDestinoSelecionado" class="resumo-destino escondido"></div>
                 </div>
             </fieldset>
@@ -163,4 +166,5 @@ declare(strict_types=1);
 
     <script type="module" src="../js/visitantes.js"></script>
 </body>
+
 </html>

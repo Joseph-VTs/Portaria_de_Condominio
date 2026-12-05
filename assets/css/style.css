@@ -1,0 +1,463 @@
+/* ==========================================================================
+   ESTILOS GLOBAIS (style.css)
+   ========================================================================== */
+
+:root {
+    --bg-app: #f1f5f9;
+    --bg-card: #ffffff;
+    --bg-subtle: #f8fafc;
+    --primary: #1e293b;
+    --primary-hover: #0f172a;
+    --primary-ring: rgba(30, 41, 59, 0.14);
+    --accent: #10b981;
+    --accent-hover: #059669;
+    --text-main: #333333;
+    --text-muted: #475569;
+    --border-color: #e2e8f0;
+    --border-input: #cbd5e1;
+    --duracao-alerta: 4000ms;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    border: none;
+    text-decoration: none;
+    list-style: none;
+    outline: none;
+    color: var(--text-main);
+    font-weight: 500;
+}
+
+body {
+    background-color: var(--bg-app);
+    display: flex;
+    flex-direction: column;
+    row-gap: 22px;
+    min-height: 100vh;
+}
+
+/* Classe utilitária para esconder elementos/seções */
+.escondido {
+    display: none !important;
+}
+
+/* Estrutura padrão para as seções (containers de páginas) */
+section,
+.tela-spa {
+    padding: 20px;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* --- HEADER / NAVEGAÇÃO --- */
+header {
+    width: 100%;
+    background-color: var(--primary);
+    height: auto;
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+    align-items: center;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
+}
+
+header a,
+header button {
+    font-size: 1.25rem;
+    cursor: pointer;
+    padding: 9px 20px;
+    background-color: var(--bg-card);
+    border-radius: 6px;
+    transition: all 0.25s ease;
+    letter-spacing: 0.4px;
+    font-weight: 600;
+    color: var(--primary);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+}
+
+header a:hover,
+header button:hover {
+    background-color: var(--bg-subtle);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.14);
+}
+
+header a:active,
+header button:active {
+    transform: translateY(0);
+}
+
+/* --- ALERTA FLUTUANTE GLOBAL (#alerta-global) --- */
+#alerta-global {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    color: #ffffff;
+    padding: 15px 20px;
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 260px;
+    max-width: 380px;
+    opacity: 0;
+    transform: translateY(-20px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    pointer-events: none;
+}
+
+#alerta-global.sucesso {
+    background: linear-gradient(135deg, #16a34a, #15803d);
+}
+
+#alerta-global.erro {
+    background: linear-gradient(135deg, #dc2626, #b91c1c);
+}
+
+#alerta-global.atencao {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #1e293b;
+}
+
+#alerta-global.mostrar {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+#alerta-global .mensagem-texto {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: inherit;
+    line-height: 1.35;
+}
+
+.barra-progresso-container {
+    width: 100%;
+    height: 4px;
+    background-color: rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+#alerta-global.atencao .barra-progresso-container {
+    background-color: rgba(30, 41, 59, 0.2);
+}
+
+.barra-progresso {
+    width: 100%;
+    height: 100%;
+    background-color: currentColor;
+    transform-origin: left;
+    transform: scaleX(1);
+}
+
+@keyframes animarProgresso {
+    from {
+        transform: scaleX(1);
+    }
+    to {
+        transform: scaleX(0);
+    }
+}
+
+#alerta-global.animar .barra-progresso {
+    animation: animarProgresso var(--duracao-alerta, 4000ms) linear forwards;
+}
+
+@media (max-width: 600px) {
+    header {
+        padding: 12px;
+        gap: 10px;
+    }
+
+    header a,
+    header button {
+        font-size: 1rem;
+        padding: 8px 14px;
+        flex: 1 1 auto;
+        text-align: center;
+    }
+
+    #alerta-global {
+        left: 16px;
+        right: 16px;
+        max-width: none;
+    }
+}
+/* ==========================================================================
+   ESTILOS DE PÁGINAS / FORMULÁRIOS / TABELAS (viewPages.css)
+   ========================================================================== */
+
+/* --- PADRÃO REUTILIZÁVEL PARA FORMULÁRIOS --- */
+form {
+    display: flex;
+    flex-direction: column;
+    row-gap: 24px;
+}
+
+/* Cada agrupador (Fieldset) atua como um card branco */
+form fieldset {
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-card);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    row-gap: 18px;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+/* Título de cada grupo (Legend) estilizado como badge */
+form fieldset legend {
+    width: auto;
+    background-color: var(--primary);
+    color: #ffffff;
+    font-size: 1.15rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    box-shadow: 0 2px 6px rgba(30, 41, 59, 0.18);
+}
+
+/* Linhas que organizam os elementos horizontalmente */
+form fieldset > div {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 18px 22px;
+}
+
+/* Sub-blocos internos para manter label + campo alinhados */
+form fieldset div div {
+    width: auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 10px;
+    padding: 0;
+    background-color: transparent;
+}
+
+/* Linha do toggle "Possui Veículo?" fora de fieldset */
+form > div:has(#possuiVeiculo) {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 14px 20px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+/* Inputs e Selects do sistema */
+form input[type="text"],
+form input[type="number"],
+form input[type="email"],
+form input[type="password"],
+form input[type="date"],
+form select {
+    font-family: inherit;
+    font-size: 1.15rem;
+    font-weight: 500;
+    color: var(--text-main);
+    border: 1px solid var(--border-input);
+    border-radius: 6px;
+    padding: 9px 13px;
+    background-color: var(--bg-subtle);
+    outline: none;
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+form input[type="text"]:focus,
+form input[type="number"]:focus,
+form input[type="email"]:focus,
+form input[type="password"]:focus,
+form input[type="date"]:focus,
+form select:focus {
+    border-color: var(--primary);
+    background-color: var(--bg-card);
+    box-shadow: 0 0 0 3px var(--primary-ring);
+}
+
+form input:disabled,
+form select:disabled {
+    background-color: #e2e8f0;
+    color: #64748b;
+    cursor: not-allowed;
+    opacity: 0.85;
+}
+
+/* Ícone do calendário */
+form input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.75;
+    transition: opacity 0.2s ease;
+}
+
+form input[type="date"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+}
+
+/* Labels descritivos */
+form label {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+/* --- CHECKBOX CUSTOMIZADO REDONDO --- */
+form input[type="checkbox"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 2px solid var(--border-input);
+    background-color: var(--bg-card);
+    cursor: pointer;
+    outline: none;
+    vertical-align: middle;
+    transition: all 0.2s ease;
+}
+
+form input[type="checkbox"]:hover {
+    border-color: var(--primary);
+}
+
+form input[type="checkbox"]:checked {
+    border-color: var(--primary);
+    background-color: var(--primary);
+    box-shadow: inset 0 0 0 4px var(--bg-card);
+}
+
+/* --- BOTÃO DE ENVIO DO FORMULÁRIO (SUBMIT) --- */
+form button[type="submit"] {
+    background-color: var(--accent);
+    color: #ffffff;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    padding: 12px 32px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    align-self: center;
+    transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+    box-shadow: 0 4px 10px rgba(16, 185, 129, 0.22);
+}
+
+form button[type="submit"]:hover:not(:disabled) {
+    background-color: var(--accent-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(5, 150, 105, 0.28);
+}
+
+form button[type="submit"]:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+form button[type="submit"]:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+/* --- PADRÃO PARA TABELAS DO SISTEMA --- */
+section table {
+    width: 100%;
+    border-collapse: collapse;
+    color: var(--text-main);
+    background-color: var(--bg-card);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+section th,
+section td {
+    padding: 12px 16px;
+    text-align: left;
+}
+
+/* 1ª Linha do Cabeçalho: Grupos principais */
+section thead tr:first-child th {
+    background-color: var(--primary);
+    color: #ffffff;
+    font-size: 1.15rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    text-align: center;
+    border-bottom: 2px solid var(--primary-hover);
+}
+
+section thead tr:first-child th:first-child {
+    border-right: 1px solid #334155;
+}
+
+/* 2ª Linha do Cabeçalho: Identificadores das Colunas */
+section thead tr:last-child th {
+    background-color: var(--bg-app);
+    color: var(--text-muted);
+    font-weight: 600;
+    border-bottom: 2px solid var(--border-input);
+}
+
+section tbody tr {
+    border-bottom: 1px solid var(--border-color);
+    transition: background-color 0.2s ease;
+}
+
+section tbody tr:nth-child(even) {
+    background-color: var(--bg-subtle);
+}
+
+section tbody tr:hover {
+    background-color: #e2e8f0;
+}
+
+/* Formatação para a coluna de Placas */
+section tbody td:last-child {
+    font-family: Consolas, Monaco, 'Courier New', monospace;
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--primary-hover);
+    letter-spacing: 0.6px;
+}
+
+@media (max-width: 640px) {
+    form fieldset {
+        padding: 18px 16px;
+    }
+
+    form input[type="text"],
+    form input[type="number"],
+    form input[type="email"],
+    form input[type="password"],
+    form input[type="date"],
+    form select,
+    form label {
+        font-size: 1rem;
+    }
+
+    form button[type="submit"] {
+        width: 100%;
+    }
+}

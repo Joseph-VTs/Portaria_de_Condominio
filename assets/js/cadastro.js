@@ -14,7 +14,14 @@ const possuiVeiculo = document.getElementById('possuiVeiculo');
 const formVeiculo = document.getElementById('form-veiculo');
 
 const selectRua = document.getElementById('selectRua');
+
+// Elementos de filtro e seleção sincronizada (Morador / Aluguel)
+const filtroRuaComum = document.getElementById('filtroRuaComum');
+const filtroBlocoComum = document.getElementById('filtroBlocoComum');
+const selectProprietarioExistente = document.getElementById('selectProprietarioExistente');
 const selectLoteExistente = document.getElementById('selectLoteExistente');
+
+let todosOsLotes = [];
 
 async function lerJsonSeguro(resp) {
     const texto = await resp.text();
@@ -23,6 +30,95 @@ async function lerJsonSeguro(resp) {
     } catch {
         throw new Error(`Resposta não-JSON (${resp.status}): ${texto}`);
     }
+}
+
+// Popula filtros e selects sincronizados de Morador/Aluguel
+function atualizarFiltrosESelectsComum({ manterLoteId = '', manterProprietarioId = '' } = {}) {
+    const ruaSelecionada = filtroRuaComum.value;
+    const blocoSelecionado = filtroBlocoComum.value;
+
+    const lotesFiltrados = todosOsLotes.filter((lote) => {
+        const bateRua = !ruaSelecionada || String(lote.id_rua) === ruaSelecionada;
+        const bateBloco = !blocoSelecionado || String(lote.bloco) === blocoSelecionado;
+        return bateRua && bateBloco;
+    });
+
+    // Monta lista única de proprietários dentro do filtro atual
+    const mapaProprietarios = new Map();
+    for (const lote of lotesFiltrados) {
+        const propId = String(lote.id_proprietario);
+        if (!mapaProprietarios.has(propId)) {
+            mapaProprietarios.set(propId, {
+                id: propId,
+                label: `${lote.nome_proprietario} (${lote.descricao_lote})`,
+            });
+        } else {
+            const atual = mapaProprietarios.get(propId);
+            atual.label = `${lote.nome_proprietario} (Múltiplos lotes)`;
+        }
+    }
+
+    preencherSelect(selectProprietarioExistente, Array.from(mapaProprietarios.values()), {
+        placeholder: 'Selecionar Proprietário',
+        valorKey: 'id',
+        labelKey: 'label',
+    });
+
+    // Se um proprietário específico estiver selecionado e tiver mais de 1 lote, filtra os lotes dele
+    const lotesParaSelect = manterProprietarioId
+        ? lotesFiltrados.filter((l) => String(l.id_proprietario) === String(manterProprietarioId))
+        : lotesFiltrados;
+
+    const opcoesLotes = lotesParaSelect.map((lote) => ({
+        id: String(lote.id),
+        label: `${lote.descricao_lote} — Prop.: ${lote.nome_proprietario}`,
+    }));
+
+    preencherSelect(selectLoteExistente, opcoesLotes, {
+        placeholder: 'Selecionar Lote',
+        valorKey: 'id',
+        labelKey: 'label',
+    });
+
+    if (manterProprietarioId && mapaProprietarios.has(String(manterProprietarioId))) {
+        selectProprietarioExistente.value = String(manterProprietarioId);
+    }
+
+    if (manterLoteId && opcoesLotes.some((l) => l.id === String(manterLoteId))) {
+        selectLoteExistente.value = String(manterLoteId);
+    }
+}
+
+function popularFiltrosBaseComum() {
+    // Ruas únicas presentes nos lotes cadastrados
+    const mapaRuas = new Map();
+    const blocosSet = new Set();
+
+    for (const lote of todosOsLotes) {
+        mapaRuas.set(String(lote.id_rua), {
+            id: String(lote.id_rua),
+            nome: lote.nome_rua,
+        });
+        blocosSet.add(String(lote.bloco));
+    }
+
+    preencherSelect(filtroRuaComum, Array.from(mapaRuas.values()), {
+        placeholder: 'Todas as Ruas',
+        valorKey: 'id',
+        labelKey: 'nome',
+    });
+
+    const blocosOrdenados = Array.from(blocosSet)
+        .sort()
+        .map((b) => ({ id: b, nome: `Bloco ${b}` }));
+
+    preencherSelect(filtroBlocoComum, blocosOrdenados, {
+        placeholder: 'Todos os Blocos',
+        valorKey: 'id',
+        labelKey: 'nome',
+    });
+
+    atualizarFiltrosESelectsComum();
 }
 
 // Carrega ruas e lotes existentes para popular os selects
@@ -38,15 +134,54 @@ async function carregarOpcoesFormulario() {
             labelKey: 'nome',
         });
 
-        preencherSelect(selectLoteExistente, dados.lotes || [], {
-            placeholder: 'Selecione o Lote',
-            valorKey: 'id',
-            labelKey: 'descricao',
-        });
+        todosOsLotes = dados.lotes || [];
+        popularFiltrosBaseComum();
     } catch (err) {
         console.error('Erro ao carregar opções:', err);
     }
 }
+
+// Eventos dos filtros (Rua e Bloco)
+filtroRuaComum.addEventListener('change', () => {
+    atualizarFiltrosESelectsComum();
+});
+
+filtroBlocoComum.addEventListener('change', () => {
+    atualizarFiltrosESelectsComum();
+});
+
+// Ao selecionar Proprietário -> identifica o(s) Lote(s) automaticamente
+selectProprietarioExistente.addEventListener('change', () => {
+    const propId = selectProprietarioExistente.value;
+    if (!propId) {
+        atualizarFiltrosESelectsComum();
+        return;
+    }
+
+    const lotesDoProprietario = todosOsLotes.filter(
+        (l) => String(l.id_proprietario) === propId
+    );
+    const primeiroLoteId = lotesDoProprietario[0] ? String(lotesDoProprietario[0].id) : '';
+
+    atualizarFiltrosESelectsComum({
+        manterProprietarioId: propId,
+        manterLoteId: primeiroLoteId,
+    });
+});
+
+// Ao selecionar Lote -> identifica o Proprietário automaticamente
+selectLoteExistente.addEventListener('change', () => {
+    const loteId = selectLoteExistente.value;
+    if (!loteId) {
+        selectProprietarioExistente.value = '';
+        return;
+    }
+
+    const loteEncontrado = todosOsLotes.find((l) => String(l.id) === loteId);
+    if (loteEncontrado) {
+        selectProprietarioExistente.value = String(loteEncontrado.id_proprietario);
+    }
+});
 
 // Alterna exibição de veículo
 function atualizarEstadoVeiculo() {

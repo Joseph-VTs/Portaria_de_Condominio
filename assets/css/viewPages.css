@@ -1,0 +1,114 @@
+.destino-linha {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.destino-linha-tripla {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(150px, 1fr));
+    gap: 16px;
+}
+
+.destino-campo {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1 1 220px;
+}
+
+.sugestoes-pessoa {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    margin-top: 4px;
+    max-height: 240px;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+}
+
+.sugestao-item {
+    width: 100%;
+    padding: 10px 14px;
+    border: 0;
+    border-bottom: 1px solid #f1f5f9;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.sugestao-item:last-child {
+    border-bottom: 0;
+}
+
+.sugestao-item:hover,
+.sugestao-item:focus {
+    background: #f8fafc;
+}
+
+.sugestao-nome {
+    font-weight: 600;
+    color: #0f172a;
+    font-size: 0.95rem;
+}
+
+.sugestao-meta {
+    font-size: 0.84rem;
+    color: #475569;
+}
+
+.sugestao-vazia {
+    padding: 12px 14px;
+    font-size: 0.88rem;
+    color: #64748b;
+}
+
+.resumo-destino {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+}
+
+.resumo-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.resumo-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748b;
+}
+
+.resumo-valor {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #0f172a;
+}
+
+@media (max-width: 720px) {
+    .destino-linha-tripla {
+        grid-template-columns: 1fr;
+    }
+}

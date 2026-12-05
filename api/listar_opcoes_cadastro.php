@@ -10,9 +10,20 @@ try {
     $lotes = $pdo->query('
         SELECT
             l.id,
-            CONCAT("Rua ", r.nome, " - Bloco ", l.bloco, " - Lote ", l.numero_lote) AS descricao
+            l.id_rua,
+            r.nome AS nome_rua,
+            l.bloco,
+            l.numero_lote,
+            l.id_proprietario,
+            p.nome_completo AS nome_proprietario,
+            CONCAT(
+                IF(LOWER(r.nome) LIKE "rua %", r.nome, CONCAT("Rua ", r.nome)),
+                " - Bloco ", l.bloco,
+                " - Lote ", l.numero_lote
+            ) AS descricao_lote
         FROM lotes l
         INNER JOIN ruas r ON r.id = l.id_rua
+        INNER JOIN pessoas p ON p.id = l.id_proprietario
         ORDER BY r.nome ASC, l.bloco ASC, l.numero_lote ASC
     ')->fetchAll();
 

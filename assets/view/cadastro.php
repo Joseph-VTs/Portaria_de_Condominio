@@ -80,7 +80,28 @@ declare(strict_types=1);
 
                 <div id="tipoSeComum" class="escondido">
                     <div>
-                        <label for="selectLoteExistente">Lote / Proprietário</label>
+                        <label for="filtroRuaComum">Filtrar Rua</label>
+                        <select id="filtroRuaComum">
+                            <option value="">Todas as Ruas</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="filtroBlocoComum">Filtrar Bloco</label>
+                        <select id="filtroBlocoComum">
+                            <option value="">Todos os Blocos</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="selectProprietarioExistente">Proprietário</label>
+                        <select id="selectProprietarioExistente">
+                            <option value="">Selecionar Proprietário</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="selectLoteExistente">Lote</label>
                         <select id="selectLoteExistente" name="id_lote">
                             <option value="">Selecionar Lote</option>
                         </select>

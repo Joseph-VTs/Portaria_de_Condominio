@@ -1,0 +1,1 @@
+// requisições (fetch) e comunicação com o backend/PHP
