@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/../../config/auth.php';
+
+$usuario = exigirLoginPagina();
 ?>
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -12,25 +16,16 @@ declare(strict_types=1);
 </head>
 <body>
     <header>
-        <a href="../../index.html">Início</a>
+        <a href="inicio.php">Início</a>
         <a href="visitantes.php">Registrar Acessos</a>
     </header>
 
     <section>
         <form id="formFiltroPatio" autocomplete="off" onsubmit="return false;">
             <fieldset>
-                <legend>Filtros do Pátio (Visitantes / Prestadores / Entregas)</legend>
+                <legend>Filtros do Pátio</legend>
 
                 <div>
-                    <div>
-                        <label for="selectStatusPatio">Status</label>
-                        <select id="selectStatusPatio">
-                            <option value="ativos" selected>No Pátio (Sem Saída)</option>
-                            <option value="todos">Todos os Registros</option>
-                            <option value="finalizados">Saída Registrada</option>
-                        </select>
-                    </div>
-
                     <div>
                         <label for="selectTipoPatio">Tipo</label>
                         <select id="selectTipoPatio">
@@ -50,7 +45,7 @@ declare(strict_types=1);
 
                     <div>
                         <label for="inputBuscaPatio">Buscar</label>
-                        <input type="text" id="inputBuscaPatio" placeholder="Nome, documento, placa ou destino...">
+                        <input type="text" id="inputBuscaPatio" placeholder="Nome, placa, destino ou OBS...">
                     </div>
 
                     <div>
@@ -62,33 +57,9 @@ declare(strict_types=1);
     </section>
 
     <section>
-        <table>
-            <thead>
-                <tr>
-                    <th colspan="4">Visitante</th>
-                    <th colspan="4">Destino</th>
-                    <th colspan="3">Veículo e Movimentação</th>
-                </tr>
-                <tr>
-                    <th>Nome</th>
-                    <th>Tipo</th>
-                    <th>Documento</th>
-                    <th>OBS</th>
-                    <th>Rua</th>
-                    <th>Bloco / Lote</th>
-                    <th>Casa</th>
-                    <th>Responsável</th>
-                    <th>Entrada</th>
-                    <th>Saída / Status</th>
-                    <th>Placa</th>
-                </tr>
-            </thead>
-            <tbody id="corpoTabelaPatio">
-                <tr>
-                    <td colspan="11">Carregando registros do pátio...</td>
-                </tr>
-            </tbody>
-        </table>
+        <div id="listaCardsPatio" class="patio-grid">
+            <p class="patio-vazio">Carregando registros do pátio...</p>
+        </div>
     </section>
 
     <script type="module" src="../js/patio.js"></script>

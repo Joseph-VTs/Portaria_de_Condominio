@@ -112,3 +112,233 @@
         grid-template-columns: 1fr;
     }
 }
+
+.patio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+}
+
+.patio-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.05);
+}
+
+.patio-card-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.patio-tag {
+    display: inline-block;
+    background-color: var(--primary);
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+}
+
+.patio-nome {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--primary-hover);
+}
+
+.patio-entrada {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.patio-bloco {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.patio-subtitulo {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+}
+
+.patio-linha {
+    font-size: 1rem;
+    color: var(--text-main);
+    line-height: 1.4;
+}
+
+.patio-linha strong {
+    font-weight: 600;
+    color: var(--primary);
+}
+
+.patio-obs {
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.patio-obs-texto {
+    font-size: 0.98rem;
+    color: var(--text-main);
+    line-height: 1.4;
+}
+
+.patio-vazio {
+    grid-column: 1 / -1;
+    text-align: center;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 28px 20px;
+    font-size: 1.05rem;
+    color: var(--text-muted);
+}
+
+#btnAtualizarPatio {
+    background-color: var(--primary);
+    color: #ffffff;
+    font-size: 1.05rem;
+    font-weight: 600;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+#btnAtualizarPatio:hover:not(:disabled) {
+    background-color: var(--primary-hover);
+}
+
+.patio-acoes {
+    margin-top: auto;
+    padding-top: 6px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.btn-registrar-saida {
+    width: 100%;
+    background-color: var(--accent);
+    color: #ffffff;
+    font-size: 1.05rem;
+    font-weight: 600;
+    padding: 12px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.btn-registrar-saida:hover:not(:disabled) {
+    background-color: var(--accent-hover);
+}
+
+.btn-registrar-saida:active:not(:disabled) {
+    transform: scale(0.99);
+}
+
+.btn-registrar-saida:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+
+.campo-senha-wrapper {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.campo-senha-wrapper input {
+    padding-right: 44px;
+}
+
+.btn-toggle-senha {
+    position: absolute;
+    right: 8px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 1.15rem;
+    padding: 4px 6px;
+    line-height: 1;
+    opacity: 0.75;
+    transition: opacity 0.2s ease;
+}
+
+.btn-toggle-senha:hover {
+    opacity: 1;
+}
+
+.login-opcoes-rodape {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.link-esqueci-senha {
+    color: var(--primary);
+    font-size: 0.98rem;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.link-esqueci-senha:hover {
+    color: var(--accent-hover);
+}
+
+.acoes-edicao-usuario {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-top: 8px;
+}
+
+.acoes-edicao-usuario button {
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+#btnExcluirUsuario {
+    background-color: #dc2626;
+    color: #ffffff;
+}
+
+#btnExcluirUsuario:hover:not(:disabled) {
+    background-color: #b91c1c;
+}
+
+#btnCancelarEdicaoUsuario {
+    background-color: var(--bg-subtle);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+}

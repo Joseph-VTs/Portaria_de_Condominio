@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/../config/config.php';
+// $usuario = exigirLoginApi();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);
@@ -33,8 +34,11 @@ try {
             r.nome AS nome_rua,
             l.bloco,
             l.numero_lote,
-            COALESCE(c.numero, "-") AS numero_casa,
-            p.nome_completo AS nome_responsavel
+            COALESCE(MAX(NULLIF(c.numero, "")), "-") AS numero_casa,
+            COALESCE(
+                NULLIF(GROUP_CONCAT(DISTINCT p.nome_completo ORDER BY p.nome_completo SEPARATOR ", "), ""),
+                "-"
+            ) AS nome_responsavel
         FROM movimentacoes_visitantes mv
         INNER JOIN lotes l
             ON l.id = mv.id_lote_destino
@@ -48,18 +52,33 @@ try {
             ON vv.id = mv.id_veiculo_visitante
         LEFT JOIN visitantes vis
             ON vis.id = vv.id_visitantes
-        ORDER BY
-            CASE WHEN mv.saida_em IS NULL THEN 0 ELSE 1 END ASC,
-            mv.entrada_em DESC,
-            mv.id DESC
+        WHERE mv.saida_em IS NULL
+        GROUP BY
+            mv.id,
+            mv.entrada_em,
+            mv.saida_em,
+            mv.obs,
+            mv.id_lote_destino,
+            mv.id_veiculo_visitante,
+            vis.id,
+            vis.primeiro_nome,
+            vis.tipo,
+            vis.tipo_documento,
+            vis.numero_documento,
+            vis.bloqueado,
+            vv.modelo,
+            vv.cor,
+            vv.tipo_placa,
+            vv.numero_placa,
+            r.id,
+            r.nome,
+            l.bloco,
+            l.numero_lote
+        ORDER BY mv.entrada_em DESC, mv.id DESC
     ';
 
     $stmt = $pdo->query($sql);
     $registros = $stmt->fetchAll();
-
-    // Observação: se uma movimentação foi criada sem veículo (id_veiculo_visitante IS NULL),
-    // o LEFT JOIN em veiculos_visitantes não traz id_visitantes direto.
-    // Caso queira vincular visitante mesmo sem veículo no futuro, basta adicionar id_visitante em movimentacoes_visitantes.
 
     $ruas = $pdo->query('SELECT id, nome FROM ruas ORDER BY nome ASC')->fetchAll();
 

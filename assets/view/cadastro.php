@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/../../config/auth.php';
+
+$usuario = exigirLoginPagina();
 ?>
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -12,10 +16,7 @@ declare(strict_types=1);
 </head>
 <body>
     <header>
-        <a href="../../index.html">Início</a>
-        <a href="registro_acessos.php">Registrar Acessos</a>
-        <a href="cadastro.php">Novo Cadastro</a>
-        <a href="patio.php">Pátio</a>
+        <a href="inicio.php">Início</a>
     </header>
 
     <section>
@@ -136,7 +137,7 @@ declare(strict_types=1);
                         <label for="selectTipoPlaca">Placa</label>
                         <select id="selectTipoPlaca" name="tipo_placa">
                             <option value="">Tipo da Placa</option>
-                            <option value="Antigo">Antigo</option>
+                            <option value="Antiga">Antigo</option>
                             <option value="Mercosul">Mercosul</option>
                         </select>
                     </div>

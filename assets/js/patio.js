@@ -1,11 +1,10 @@
 import { mostrarAlerta, preencherSelect, setBotaoCarregando } from './ui.js';
 
-const selectStatusPatio = document.getElementById('selectStatusPatio');
 const selectTipoPatio = document.getElementById('selectTipoPatio');
 const selectRuaPatio = document.getElementById('selectRuaPatio');
 const inputBuscaPatio = document.getElementById('inputBuscaPatio');
 const btnAtualizarPatio = document.getElementById('btnAtualizarPatio');
-const corpoTabelaPatio = document.getElementById('corpoTabelaPatio');
+const listaCardsPatio = document.getElementById('listaCardsPatio');
 
 let todosRegistros = [];
 
@@ -41,71 +40,107 @@ function formatarDataHora(dataStr) {
 }
 
 function formatarVeiculo(r) {
-    const placa = r.placa_veiculo && r.placa_veiculo !== '-' ? r.placa_veiculo : 'Sem veículo';
+    const temPlaca = r.placa_veiculo && r.placa_veiculo !== '-';
     const detalhes = [r.modelo_veiculo, r.cor_veiculo]
         .filter((item) => item && item !== '-')
         .join(' • ');
-    return detalhes ? `${placa} (${detalhes})` : placa;
+
+    if (!temPlaca && !detalhes) return 'Sem veículo';
+    if (temPlaca && detalhes) return `${r.placa_veiculo} (${detalhes})`;
+    return temPlaca ? r.placa_veiculo : detalhes;
 }
 
-function renderizarTabela(lista) {
+function renderizarCards(lista) {
     if (!lista.length) {
-        corpoTabelaPatio.innerHTML = `
-            <tr>
-                <td colspan="11">Nenhum registro encontrado para os filtros selecionados.</td>
-            </tr>
+        listaCardsPatio.innerHTML = `
+            <p class="patio-vazio">Nenhum visitante no pátio para os filtros selecionados.</p>
         `;
         return;
     }
 
-    corpoTabelaPatio.innerHTML = lista
+    listaCardsPatio.innerHTML = lista
         .map((r) => {
-            const nome = r.nome_visitante || 'Visitante sem veículo vinculado';
-            const tipo = r.tipo_visitante || '-';
-            const doc = r.numero_documento
-                ? `${r.tipo_documento ? `${r.tipo_documento}: ` : ''}${r.numero_documento}`
-                : '-';
-            const obs = r.obs || '-';
-            const rua = r.nome_rua || '-';
-            const blocoLote = `Bloco ${r.bloco || '-'} / Lote ${r.numero_lote ?? '-'}`;
-            const casa = r.numero_casa && r.numero_casa !== '-' ? r.numero_casa : '-';
-            const responsavel = r.nome_responsavel || '-';
+            const idMov = Number(r.id_movimentacao);
+            const nome = r.nome_visitante || 'Visitante';
+            const tipo = r.tipo_visitante || 'Visita';
             const entrada = formatarDataHora(r.entrada_em);
-            const saidaStatus = r.saida_em
-                ? `Saída: ${formatarDataHora(r.saida_em)}`
-                : 'No pátio';
-            const veiculoTexto = formatarVeiculo(r);
+            const veiculo = formatarVeiculo(r);
+
+            const rua = r.nome_rua || '-';
+            const bloco = r.bloco || '-';
+            const lote = r.numero_lote ?? '-';
+            const casa = r.numero_casa && r.numero_casa !== '-' ? r.numero_casa : '-';
+            const responsavel = r.nome_responsavel && r.nome_responsavel !== '-' ? r.nome_responsavel : '-';
+            const obs = r.obs && String(r.obs).trim() !== '' ? r.obs : 'Sem observações';
 
             return `
-                <tr>
-                    <td>${escaparHtml(nome)}</td>
-                    <td>${escaparHtml(tipo)}</td>
-                    <td>${escaparHtml(doc)}</td>
-                    <td>${escaparHtml(obs)}</td>
-                    <td>${escaparHtml(rua)}</td>
-                    <td>${escaparHtml(blocoLote)}</td>
-                    <td>${escaparHtml(casa)}</td>
-                    <td>${escaparHtml(responsavel)}</td>
-                    <td>${escaparHtml(entrada)}</td>
-                    <td>${escaparHtml(saidaStatus)}</td>
-                    <td>${escaparHtml(veiculoTexto)}</td>
-                </tr>
+                <article class="patio-card">
+                    <div class="patio-card-topo">
+                        <div>
+                            <span class="patio-tag">${escaparHtml(tipo)}</span>
+                            <h2 class="patio-nome">${escaparHtml(nome)}</h2>
+                        </div>
+                        <span class="patio-entrada">Entrada: ${escaparHtml(entrada)}</span>
+                    </div>
+
+                    <div class="patio-bloco">
+                        <h3 class="patio-subtitulo">Destino</h3>
+                        <p class="patio-linha"><strong>Rua:</strong> ${escaparHtml(rua)}</p>
+                        <p class="patio-linha"><strong>Bloco:</strong> ${escaparHtml(bloco)} • <strong>Lote:</strong> ${escaparHtml(lote)} • <strong>Casa:</strong> ${escaparHtml(casa)}</p>
+                        <p class="patio-linha"><strong>Responsável:</strong> ${escaparHtml(responsavel)}</p>
+                        <p class="patio-linha"><strong>Veículo:</strong> ${escaparHtml(veiculo)}</p>
+                    </div>
+
+                    <div class="patio-obs">
+                        <h3 class="patio-subtitulo">OBS</h3>
+                        <p class="patio-obs-texto">${escaparHtml(obs)}</p>
+                    </div>
+
+                    <div class="patio-acoes">
+                        <button type="button" class="btn-registrar-saida" data-id="${idMov}">
+                            Registrar Saída
+                        </button>
+                    </div>
+                </article>
             `;
         })
         .join('');
 }
 
+async function registrarSaida(idMovimentacao, botaoEl) {
+    if (!idMovimentacao) return;
+
+    try {
+        setBotaoCarregando(botaoEl, true);
+        const resp = await fetch('../../api/registrar_saida_visitante.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id_movimentacao: idMovimentacao }),
+        });
+        const dados = await lerJsonSeguro(resp);
+
+        if (!resp.ok || !dados.ok) {
+            mostrarAlerta(dados.mensagem || 'Erro ao registrar saída.', 'erro');
+            return;
+        }
+
+        mostrarAlerta(dados.mensagem || 'Saída registrada!', 'sucesso');
+        todosRegistros = todosRegistros.filter((item) => Number(item.id_movimentacao) !== idMovimentacao);
+        aplicarFiltros();
+    } catch (err) {
+        console.error('Erro ao registrar saída:', err);
+        mostrarAlerta('Falha de comunicação ao registrar saída.', 'erro');
+    } finally {
+        setBotaoCarregando(botaoEl, false);
+    }
+}
+
 function aplicarFiltros() {
-    const status = selectStatusPatio.value;
     const tipo = selectTipoPatio.value;
     const ruaId = selectRuaPatio.value;
     const termo = inputBuscaPatio.value.trim().toLowerCase();
 
     const filtrados = todosRegistros.filter((r) => {
-        const estaNoPatio = r.saida_em === null || r.saida_em === '';
-        if (status === 'ativos' && !estaNoPatio) return false;
-        if (status === 'finalizados' && estaNoPatio) return false;
-
         if (tipo && String(r.tipo_visitante || '') !== tipo) return false;
         if (ruaId && String(r.id_rua || '') !== ruaId) return false;
 
@@ -113,7 +148,6 @@ function aplicarFiltros() {
             const alvo = [
                 r.nome_visitante,
                 r.tipo_visitante,
-                r.numero_documento,
                 r.obs,
                 r.nome_rua,
                 r.bloco,
@@ -134,7 +168,7 @@ function aplicarFiltros() {
         return true;
     });
 
-    renderizarTabela(filtrados);
+    renderizarCards(filtrados);
 }
 
 async function carregarPatio() {
@@ -163,17 +197,21 @@ async function carregarPatio() {
     } catch (err) {
         console.error('Erro ao carregar pátio:', err);
         mostrarAlerta('Falha de comunicação ao carregar o pátio.', 'erro');
-        corpoTabelaPatio.innerHTML = `
-            <tr>
-                <td colspan="11">Não foi possível carregar os registros.</td>
-            </tr>
+        listaCardsPatio.innerHTML = `
+            <p class="patio-vazio">Não foi possível carregar os registros.</p>
         `;
     } finally {
         setBotaoCarregando(btnAtualizarPatio, false);
     }
 }
 
-selectStatusPatio.addEventListener('change', aplicarFiltros);
+listaCardsPatio.addEventListener('click', (e) => {
+    const botao = e.target.closest('.btn-registrar-saida');
+    if (!botao) return;
+    const idMov = Number(botao.dataset.id);
+    registrarSaida(idMov, botao);
+});
+
 selectTipoPatio.addEventListener('change', aplicarFiltros);
 selectRuaPatio.addEventListener('change', aplicarFiltros);
 inputBuscaPatio.addEventListener('input', aplicarFiltros);

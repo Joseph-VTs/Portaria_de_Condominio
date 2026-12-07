@@ -1,7 +1,10 @@
 <?php
-
 declare(strict_types=1);
+require_once __DIR__ . '/../../config/auth.php';
+
+$usuario = exigirLoginPagina();
 ?>
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -15,11 +18,7 @@ declare(strict_types=1);
 
 <body>
     <header>
-        <a href="../../index.html">Início</a>
-        <a href="registro_acessos.php">Registrar Acessos</a>
-        <a href="cadastro.php">Novo Cadastro</a>
-        <a href="visitantes.php">Visitantes</a>
-        <a href="patio.php">Pátio</a>
+        <a href="inicio.php">Início</a>
     </header>
 
     <section>
