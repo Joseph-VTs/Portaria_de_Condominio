@@ -26,6 +26,7 @@ $nomeCompleto  = trim((string) ($dados['nome_completo'] ?? ''));
 $tipoDocumento = trim((string) ($dados['tipo_documento'] ?? ''));
 $numeroDoc     = preg_replace('/\D/', '', (string) ($dados['numero_documento'] ?? ''));
 $endereco      = is_array($dados['endereco'] ?? null) ? $dados['endereco'] : [];
+$enderecosProp = is_array($dados['enderecos_proprietario'] ?? null) ? $dados['enderecos_proprietario'] : [];
 $veiculo       = is_array($dados['veiculo'] ?? null) ? $dados['veiculo'] : null;
 
 $numeroCasa    = trim((string) ($endereco['numero_casa'] ?? ''));
@@ -52,55 +53,65 @@ try {
     ]);
     $pessoaId = (int) $pdo->lastInsertId();
 
-    // 2. Define ou cria o lote
+    $stmtLote = $pdo->prepare('
+        INSERT INTO lotes (bloco, numero_lote, id_proprietario, id_rua)
+        VALUES (:bloco, :numero_lote, :id_proprietario, :id_rua)
+    ');
+
+    $stmtCasa = $pdo->prepare('
+        INSERT INTO casas (numero, id_pessoa, id_lote)
+        VALUES (:numero, :id_pessoa, :id_lote)
+    ');
+
+    // 2. Define ou cria o(s) lote(s) e casa(s)
     if ($tipoPessoa === 'Proprietário') {
-        $idRua      = (int) ($endereco['id_rua'] ?? 0);
-        $bloco      = strtoupper(trim((string) ($endereco['bloco'] ?? '')));
-        $numeroLote = (int) ($endereco['numero_lote'] ?? 0);
+        $listaImoveis = $enderecosProp !== [] ? $enderecosProp : [[
+            'id_rua'      => $endereco['id_rua'] ?? 0,
+            'bloco'       => $endereco['bloco'] ?? '',
+            'numero_lote' => $endereco['numero_lote'] ?? 0,
+            'numero_casa' => $numeroCasa,
+        ]];
 
-        if ($idRua <= 0 || $bloco === '' || $numeroLote <= 0) {
-            throw new RuntimeException('Para Proprietário, informe Rua, Bloco e Número do Lote.');
+        foreach ($listaImoveis as $indice => $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $idRua      = (int) ($item['id_rua'] ?? 0);
+            $bloco      = strtoupper(trim((string) ($item['bloco'] ?? '')));
+            $numeroLote = (int) ($item['numero_lote'] ?? 0);
+            $casaItem   = trim((string) ($item['numero_casa'] ?? ''));
+
+            if ($idRua <= 0 || $bloco === '' || $numeroLote <= 0) {
+                $numItem = $indice + 1;
+                throw new RuntimeException("No lote #{$numItem}, informe Rua, Bloco e Número do Lote.");
+            }
+
+            $stmtLote->execute([
+                ':bloco'           => $bloco,
+                ':numero_lote'     => $numeroLote,
+                ':id_proprietario' => $pessoaId,
+                ':id_rua'          => $idRua,
+            ]);
+            $loteId = (int) $pdo->lastInsertId();
+
+            if ($casaItem !== '') {
+                $stmtCasa->execute([
+                    ':numero'    => $casaItem,
+                    ':id_pessoa' => $pessoaId,
+                    ':id_lote'   => $loteId,
+                ]);
+            }
         }
-
-        $stmtLote = $pdo->prepare('
-            INSERT INTO lotes (bloco, numero_lote, id_proprietario, id_rua)
-            VALUES (:bloco, :numero_lote, :id_proprietario, :id_rua)
-        ');
-        $stmtLote->execute([
-            ':bloco'           => $bloco,
-            ':numero_lote'     => $numeroLote,
-            ':id_proprietario' => $pessoaId,
-            ':id_rua'          => $idRua,
-        ]);
-        $loteId = (int) $pdo->lastInsertId();
     } else {
         $loteId = (int) ($endereco['id_lote_existente'] ?? 0);
         if ($loteId <= 0) {
             throw new RuntimeException('Selecione o lote correspondente.');
         }
-    }
 
-    // 3. Insere casa apenas se foi informado um número (ou se ainda não existe no lote)
-    if ($numeroCasa !== '') {
-        if ($tipoPessoa === 'Proprietário') {
-            $stmtCasa = $pdo->prepare('
-                INSERT INTO casas (numero, id_pessoa, id_lote)
-                VALUES (:numero, :id_pessoa, :id_lote)
-            ');
-            $stmtCasa->execute([
-                ':numero'    => $numeroCasa,
-                ':id_pessoa' => $pessoaId,
-                ':id_lote'   => $loteId,
-            ]);
-        } else {
-            // Para Morador / Aluguel, verifica se o lote já possui essa casa cadastrada para não duplicar
+        if ($numeroCasa !== '') {
             $checkCasa = $pdo->prepare('SELECT id FROM casas WHERE id_lote = :id_lote LIMIT 1');
             $checkCasa->execute([':id_lote' => $loteId]);
             if (!$checkCasa->fetch()) {
-                $stmtCasa = $pdo->prepare('
-                    INSERT INTO casas (numero, id_pessoa, id_lote)
-                    VALUES (:numero, :id_pessoa, :id_lote)
-                ');
                 $stmtCasa->execute([
                     ':numero'    => $numeroCasa,
                     ':id_pessoa' => $pessoaId,
@@ -110,7 +121,7 @@ try {
         }
     }
 
-    // 4. Insere veículo se enviado
+    // 3. Insere veículo se enviado
     if ($veiculo !== null) {
         $modelo    = trim((string) ($veiculo['modelo'] ?? ''));
         $cor       = trim((string) ($veiculo['cor'] ?? ''));

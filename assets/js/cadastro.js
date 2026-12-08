@@ -8,16 +8,14 @@ const inputNomeCompletoEl = document.getElementById('inputPessoaNomeCompleto');
 const tipoSeProprietario = document.getElementById('tipoSeProprietario');
 const tipoSeComum = document.getElementById('tipoSeComum');
 
+const listaLotesProprietario = document.getElementById('listaLotesProprietario');
+const btnAdicionarLoteProp = document.getElementById('btnAdicionarLoteProp');
+
 const selectTipoDeDocumento = document.getElementById('selectTipoDeDocumento');
 const inputNumeroDoDocumento = document.getElementById('inputNumeroDoDocumento');
 
 const possuiVeiculo = document.getElementById('possuiVeiculo');
 const formVeiculo = document.getElementById('form-veiculo');
-
-const selectRua = document.getElementById('selectRua');
-const inputBlocoEl = document.getElementById('inputBloco');
-const inputNumeroLoteEl = document.getElementById('inputNumeroLote');
-const inputNumeroCasaEl = document.getElementById('inputNumeroCasa');
 
 // Selects do funil em cascata (Morador / Aluguel)
 const filtroRuaComum = document.getElementById('filtroRuaComum');
@@ -33,8 +31,10 @@ const inputNumeroPlacaEl = document.getElementById('inputNumeroPlaca');
 
 const cardResumoCadastro = document.getElementById('cardResumoCadastro');
 
+let opcoesRuasCache = [];
 let todosOsLotes = [];
 let todasAsCasas = [];
+let contadorLinhasLote = 1;
 
 async function lerJsonSeguro(resp) {
     const texto = await resp.text();
@@ -53,6 +53,115 @@ function escaparHtml(valor) {
         .replace(/"/g, '&quot;');
 }
 
+function popularSelectRua(selectEl, valorAtual = '') {
+    if (!selectEl) return;
+    preencherSelect(selectEl, opcoesRuasCache, {
+        placeholder: 'Selecione a Rua',
+        valorKey: 'id',
+        labelKey: 'nome',
+    });
+    if (valorAtual && opcoesRuasCache.some((r) => String(r.id) === String(valorAtual))) {
+        selectEl.value = String(valorAtual);
+    }
+}
+
+function criarLinhaLoteProprietario() {
+    if (!listaLotesProprietario) return;
+
+    const idx = contadorLinhasLote++;
+    const linha = document.createElement('div');
+    linha.className = 'linha-lote-proprietario';
+    linha.dataset.indice = String(idx);
+    linha.style.cssText =
+        'display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc;';
+
+    linha.innerHTML = `
+        <div>
+            <label for="selectRua_${idx}">Rua</label>
+            <select id="selectRua_${idx}" class="prop-rua" name="id_rua[]">
+                <option value="">Selecione a Rua</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="inputBloco_${idx}">Bloco</label>
+            <input type="text" class="prop-bloco" id="inputBloco_${idx}" name="bloco[]" placeholder="Bloco (ex.: A)" maxlength="1">
+        </div>
+
+        <div>
+            <label for="inputNumeroLote_${idx}">Lote</label>
+            <input type="number" class="prop-lote" id="inputNumeroLote_${idx}" name="numero_lote[]" placeholder="Nº do Lote" min="1">
+        </div>
+
+        <div>
+            <label for="inputNumeroCasa_${idx}">Casa</label>
+            <input type="text" class="prop-casa" id="inputNumeroCasa_${idx}" name="numero_casa[]" placeholder="Número da Casa" maxlength="45">
+        </div>
+
+        <button type="button" class="btn-remover-lote-prop" title="Excluir este lote" aria-label="Excluir este lote" style="padding: 8px 13px; font-size: 1.15rem; font-weight: 700; border-radius: 6px; background: #dc2626; color: #fff; cursor: pointer;">×</button>
+    `;
+
+    const selectNovaRua = linha.querySelector('.prop-rua');
+    popularSelectRua(selectNovaRua);
+
+    const btnRemover = linha.querySelector('.btn-remover-lote-prop');
+    btnRemover.addEventListener('click', () => {
+        linha.remove();
+        atualizarCardResumo();
+    });
+
+    for (const campo of linha.querySelectorAll('select, input')) {
+        campo.addEventListener('input', atualizarCardResumo);
+        campo.addEventListener('change', atualizarCardResumo);
+    }
+
+    listaLotesProprietario.appendChild(linha);
+    atualizarCardResumo();
+}
+
+function resetarLinhasLoteProprietario() {
+    if (!listaLotesProprietario) return;
+    const linhasExtras = listaLotesProprietario.querySelectorAll('.linha-lote-proprietario:not([data-indice="0"])');
+    for (const extra of linhasExtras) {
+        extra.remove();
+    }
+
+    const primeira = listaLotesProprietario.querySelector('.linha-lote-proprietario[data-indice="0"]');
+    if (primeira) {
+        const rua0 = primeira.querySelector('.prop-rua');
+        const bloco0 = primeira.querySelector('.prop-bloco');
+        const lote0 = primeira.querySelector('.prop-lote');
+        const casa0 = primeira.querySelector('.prop-casa');
+        if (rua0) popularSelectRua(rua0, '');
+        if (bloco0) bloco0.value = '';
+        if (lote0) lote0.value = '';
+        if (casa0) casa0.value = '';
+    }
+}
+
+function coletarLotesProprietario() {
+    if (!listaLotesProprietario) return [];
+    const linhas = Array.from(listaLotesProprietario.querySelectorAll('.linha-lote-proprietario'));
+    return linhas.map((linha) => {
+        const ruaEl = linha.querySelector('.prop-rua');
+        const blocoEl = linha.querySelector('.prop-bloco');
+        const loteEl = linha.querySelector('.prop-lote');
+        const casaEl = linha.querySelector('.prop-casa');
+
+        return {
+            id_rua: ruaEl && ruaEl.value ? Number(ruaEl.value) : null,
+            nome_rua: ruaEl && ruaEl.selectedIndex > 0 ? ruaEl.options[ruaEl.selectedIndex].text : '',
+            bloco: blocoEl ? blocoEl.value.trim().toUpperCase() : '',
+            numero_lote: loteEl && loteEl.value ? Number(loteEl.value) : null,
+            numero_casa: casaEl ? casaEl.value.trim() : '',
+        };
+    });
+}
+
+if (btnAdicionarLoteProp) {
+    btnAdicionarLoteProp.addEventListener('click', criarLinhaLoteProprietario);
+}
+
 // Retorna apenas o número do lote
 function extrairNumeroLote(lote) {
     if (!lote) return '';
@@ -64,6 +173,12 @@ function extrairNumeroLote(lote) {
     }
     const match = String(lote.descricao_lote || '').match(/lote\s*[:#-]?\s*([a-z0-9]+)/i);
     return match ? match[1] : String(lote.id ?? '');
+}
+
+// Retorna o número da casa vinculado ao lote (se vier na resposta da API)
+function extrairNumeroCasa(lote) {
+    if (!lote) return '';
+    return String(lote.numero_casa ?? lote.casa ?? '').trim();
 }
 
 // Preenche o <select id="selectCasaExistente"> com os números das casas correspondentes ao lote
@@ -124,7 +239,8 @@ function atualizarSelectCasa(loteEncontrado, manterCasaValor = '') {
 function obterCasaSelecionada() {
     const tipo = selectTipoPessoa.value;
     if (tipo === 'Proprietário') {
-        return inputNumeroCasaEl ? inputNumeroCasaEl.value.trim() : '';
+        const lotes = coletarLotesProprietario();
+        return lotes[0]?.numero_casa || '';
     }
     if (tipo === 'Morador' || tipo === 'Aluguel') {
         return selectCasaExistente ? selectCasaExistente.value.trim() : '';
@@ -261,11 +377,10 @@ async function carregarOpcoesFormulario() {
         const dados = await lerJsonSeguro(resp);
         if (!resp.ok || !dados.ok) return;
 
-        preencherSelect(selectRua, dados.ruas || [], {
-            placeholder: 'Selecione a Rua',
-            valorKey: 'id',
-            labelKey: 'nome',
-        });
+        opcoesRuasCache = dados.ruas || [];
+        for (const selectEl of document.querySelectorAll('.prop-rua')) {
+            popularSelectRua(selectEl, selectEl.value);
+        }
 
         todosOsLotes = dados.lotes || [];
         todasAsCasas = dados.casas || [];
@@ -306,13 +421,13 @@ selectProprietarioExistente.addEventListener('change', () => {
         })
         : [];
 
-    const loteUnicoOuPrimeiro = lotesDoProp.length === 1 ? String(lotesDoProp[0].id) : '';
+    const loteSelecionado = lotesDoProp.length === 1 ? String(lotesDoProp[0].id) : '';
 
     atualizarFunilSelects({
         manterRua: filtroRuaComum.value,
         manterBloco: filtroBlocoComum.value,
         manterProprietarioId: propId,
-        manterLoteId: loteUnicoOuPrimeiro,
+        manterLoteId: loteSelecionado,
         manterCasa: '',
     });
 });
@@ -399,33 +514,55 @@ function atualizarCardResumo() {
     const numDoc = inputNumeroDoDocumento.value.trim();
     const casa = obterCasaSelecionada();
 
-    let ruaTexto = '';
-    let blocoTexto = '';
-    let loteTexto = '';
-    let propTexto = '';
+    let resumoEnderecoHtml = '';
 
     if (tipo === 'Proprietário') {
-        ruaTexto = selectRua.selectedIndex > 0 ? selectRua.options[selectRua.selectedIndex].text : '';
-        blocoTexto = inputBlocoEl.value.trim().toUpperCase();
-        loteTexto = inputNumeroLoteEl.value.trim();
-        propTexto = nome;
+        const lotesProp = coletarLotesProprietario();
+        const temAlgumLote = lotesProp.some((l) => l.nome_rua || l.bloco || l.numero_lote || l.numero_casa);
+
+        if (temAlgumLote) {
+            const itensHtml = lotesProp.map((l, i) => {
+                const partes = [
+                    l.nome_rua ? `Rua: ${escaparHtml(l.nome_rua)}` : null,
+                    l.bloco ? `Bloco: ${escaparHtml(l.bloco)}` : null,
+                    l.numero_lote ? `Lote: ${escaparHtml(l.numero_lote)}` : null,
+                    l.numero_casa ? `Casa: ${escaparHtml(l.numero_casa)}` : null,
+                ].filter(Boolean);
+                return `<p style="margin: 4px 0;"><strong>Imóvel ${i + 1}:</strong> ${partes.length ? partes.join(' • ') : '-'}</p>`;
+            }).join('');
+            resumoEnderecoHtml = itensHtml;
+        }
     } else if (tipo === 'Morador' || tipo === 'Aluguel') {
         const loteObj = todosOsLotes.find((l) => String(l.id) === String(selectLoteExistente.value));
-        ruaTexto = loteObj?.nome_rua || (filtroRuaComum.selectedIndex > 0 ? filtroRuaComum.options[filtroRuaComum.selectedIndex].text : '');
-        blocoTexto = loteObj?.bloco || (filtroBlocoComum.selectedIndex > 0 ? filtroBlocoComum.options[filtroBlocoComum.selectedIndex].text.replace(/^Bloco\s+/i, '') : '');
-        loteTexto = loteObj ? extrairNumeroLote(loteObj) : (selectLoteExistente.selectedIndex > 0 ? selectLoteExistente.options[selectLoteExistente.selectedIndex].text : '');
-        propTexto = loteObj?.nome_proprietario || (selectProprietarioExistente.selectedIndex > 0 ? selectProprietarioExistente.options[selectProprietarioExistente.selectedIndex].text : '');
+        const ruaTexto = loteObj?.nome_rua || (filtroRuaComum.selectedIndex > 0 ? filtroRuaComum.options[filtroRuaComum.selectedIndex].text : '');
+        const blocoTexto = loteObj?.bloco || (filtroBlocoComum.selectedIndex > 0 ? filtroBlocoComum.options[filtroBlocoComum.selectedIndex].text.replace(/^Bloco\s+/i, '') : '');
+        const loteTexto = loteObj ? extrairNumeroLote(loteObj) : (selectLoteExistente.selectedIndex > 0 ? selectLoteExistente.options[selectLoteExistente.selectedIndex].text : '');
+        const propTexto = loteObj?.nome_proprietario || (selectProprietarioExistente.selectedIndex > 0 ? selectProprietarioExistente.options[selectProprietarioExistente.selectedIndex].text : '');
+
+        if (ruaTexto || blocoTexto || loteTexto || propTexto || casa) {
+            resumoEnderecoHtml = `
+                <p style="margin: 4px 0;"><strong>Rua:</strong> ${escaparHtml(ruaTexto || '-')}</p>
+                <p style="margin: 4px 0;"><strong>Bloco:</strong> ${escaparHtml(blocoTexto || '-')}</p>
+                <p style="margin: 4px 0;"><strong>Lote:</strong> ${escaparHtml(loteTexto || '-')}</p>
+                <p style="margin: 4px 0;"><strong>Proprietário:</strong> ${escaparHtml(propTexto || '-')}</p>
+                <p style="margin: 4px 0;"><strong>Casa:</strong> ${escaparHtml(casa || '-')}</p>
+            `;
+        }
     }
 
-    const temAlgumaInfo = Boolean(tipo || nome || ruaTexto || blocoTexto || loteTexto || propTexto || casa);
+    const temAlgumaInfo = Boolean(tipo || nome || resumoEnderecoHtml);
     if (!temAlgumaInfo) {
         cardResumoCadastro.classList.add('escondido');
         cardResumoCadastro.innerHTML = '';
         return;
     }
 
-    const avisoAluguel = tipo === 'Aluguel'
-        ? `<p style="margin: 8px 0 0; font-weight: 600;">Tipo de vínculo: Aluguel${propTexto ? ` • Proprietário: ${escaparHtml(propTexto)}` : ''}.</p>`
+    const propVinculadoTexto = tipo === 'Aluguel'
+        ? (() => {
+            const loteObj = todosOsLotes.find((l) => String(l.id) === String(selectLoteExistente.value));
+            const p = loteObj?.nome_proprietario || (selectProprietarioExistente.selectedIndex > 0 ? selectProprietarioExistente.options[selectProprietarioExistente.selectedIndex].text : '');
+            return `<p style="margin: 8px 0 0; font-weight: 600;">Tipo de vínculo: Aluguel${p ? ` • Proprietário: ${escaparHtml(p)}` : ''}.</p>`;
+        })()
         : '';
 
     let resumoVeiculo = '';
@@ -445,13 +582,9 @@ function atualizarCardResumo() {
         <p style="margin: 4px 0;"><strong>Tipo:</strong> ${escaparHtml(tipo || '-')}</p>
         <p style="margin: 4px 0;"><strong>Nome:</strong> ${escaparHtml(nome || '-')}</p>
         <p style="margin: 4px 0;"><strong>Documento:</strong> ${escaparHtml(tipoDoc && numDoc ? `${tipoDoc} - ${numDoc}` : (tipoDoc || '-'))}</p>
-        <p style="margin: 4px 0;"><strong>Rua:</strong> ${escaparHtml(ruaTexto || '-')}</p>
-        <p style="margin: 4px 0;"><strong>Bloco:</strong> ${escaparHtml(blocoTexto || '-')}</p>
-        <p style="margin: 4px 0;"><strong>Lote:</strong> ${escaparHtml(loteTexto || '-')}</p>
-        <p style="margin: 4px 0;"><strong>Proprietário:</strong> ${escaparHtml(propTexto || '-')}</p>
-        <p style="margin: 4px 0;"><strong>Casa:</strong> ${escaparHtml(casa || '-')}</p>
+        ${resumoEnderecoHtml}
         ${resumoVeiculo}
-        ${avisoAluguel}
+        ${propVinculadoTexto}
     `;
     cardResumoCadastro.classList.remove('escondido');
 }
@@ -461,10 +594,6 @@ selectTipoPessoa.addEventListener('change', atualizarEstadoTipoPessoa);
 
 for (const el of [
     inputNomeCompletoEl,
-    selectRua,
-    inputBlocoEl,
-    inputNumeroLoteEl,
-    inputNumeroCasaEl,
     inputVeiculoModeloEl,
     inputVeiculoCorEl,
     selectTipoPlacaEl,
@@ -474,6 +603,11 @@ for (const el of [
         el.addEventListener('input', atualizarCardResumo);
         el.addEventListener('change', atualizarCardResumo);
     }
+}
+
+if (listaLotesProprietario) {
+    listaLotesProprietario.addEventListener('input', atualizarCardResumo);
+    listaLotesProprietario.addEventListener('change', atualizarCardResumo);
 }
 
 selectTipoDeDocumento.addEventListener('change', () => {
@@ -493,7 +627,8 @@ formNovaPessoa.addEventListener('submit', async (evento) => {
     const nomeCompleto = inputNomeCompletoEl.value.trim();
     const tipoDocumento = selectTipoDeDocumento.value;
     const numeroDocumento = inputNumeroDoDocumento.value.replace(/\D/g, '');
-    const numeroCasa = obterCasaSelecionada();
+    const lotesProp = coletarLotesProprietario();
+    const primeiroLote = lotesProp[0] || {};
 
     if (!tipoPessoa) {
         mostrarAlerta('Selecione o tipo de pessoa.', 'atencao');
@@ -514,12 +649,13 @@ formNovaPessoa.addEventListener('submit', async (evento) => {
         tipo_documento: tipoDocumento,
         numero_documento: numeroDocumento,
         endereco: {
-            id_rua: selectRua.value ? Number(selectRua.value) : null,
-            bloco: inputBlocoEl.value.trim().toUpperCase(),
-            numero_lote: inputNumeroLoteEl.value ? Number(inputNumeroLoteEl.value) : null,
+            id_rua: primeiroLote.id_rua ?? null,
+            bloco: primeiroLote.bloco ?? '',
+            numero_lote: primeiroLote.numero_lote ?? null,
             id_lote_existente: selectLoteExistente.value ? Number(selectLoteExistente.value) : null,
-            numero_casa: numeroCasa,
+            numero_casa: obterCasaSelecionada(),
         },
+        enderecos_proprietario: tipoPessoa === 'Proprietário' ? lotesProp : [],
         veiculo: possuiVeiculo.checked ? {
             modelo: inputVeiculoModeloEl.value.trim(),
             cor: inputVeiculoCorEl.value.trim(),
@@ -546,6 +682,7 @@ formNovaPessoa.addEventListener('submit', async (evento) => {
 
         mostrarAlerta(resultado.mensagem || 'Cadastro salvo com sucesso!', 'sucesso');
         formNovaPessoa.reset();
+        resetarLinhasLoteProprietario();
         atualizarEstadoVeiculo();
         atualizarEstadoTipoPessoa();
         formatarDocumento();

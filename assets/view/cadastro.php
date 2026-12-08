@@ -60,26 +60,32 @@ $usuario = exigirLoginPagina();
                 <legend>Endereço</legend>
 
                 <div id="tipoSeProprietario">
-                    <div>
-                        <label for="selectRua">Rua</label>
-                        <select id="selectRua" name="id_rua">
-                            <option value="">Selecione a Rua</option>
-                        </select>
-                    </div>
+                    <div id="listaLotesProprietario" style="display: flex; flex-direction: column; gap: 14px; width: 100%;">
+                        <div class="linha-lote-proprietario" data-indice="0" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc;">
+                            <div>
+                                <label for="selectRua_0">Rua</label>
+                                <select id="selectRua_0" class="prop-rua" name="id_rua[]">
+                                    <option value="">Selecione a Rua</option>
+                                </select>
+                            </div>
 
-                    <div>
-                        <label for="inputBloco">Bloco</label>
-                        <input type="text" placeholder="Bloco (ex.: A)" id="inputBloco" name="bloco" maxlength="1">
-                    </div>
+                            <div>
+                                <label for="inputBloco_0">Bloco</label>
+                                <input type="text" class="prop-bloco" id="inputBloco_0" name="bloco[]" placeholder="Bloco (ex.: A)" maxlength="1">
+                            </div>
 
-                    <div>
-                        <label for="inputNumeroLote">Lote</label>
-                        <input type="number" placeholder="Nº do Lote" id="inputNumeroLote" name="numero_lote" min="1">
-                    </div>
+                            <div>
+                                <label for="inputNumeroLote_0">Lote</label>
+                                <input type="number" class="prop-lote" id="inputNumeroLote_0" name="numero_lote[]" placeholder="Nº do Lote" min="1">
+                            </div>
 
-                    <div id="campoCasaProprietario">
-                        <label for="inputNumeroCasa">Casa</label>
-                        <input type="text" placeholder="Número da Casa" id="inputNumeroCasa" name="numero_casa" maxlength="45">
+                            <div>
+                                <label for="inputNumeroCasa_0">Casa</label>
+                                <input type="text" class="prop-casa" id="inputNumeroCasa_0" name="numero_casa[]" placeholder="Número da Casa" maxlength="45">
+                            </div>
+
+                            <button type="button" id="btnAdicionarLoteProp" title="Acrescentar mais um lote" aria-label="Acrescentar mais um lote" style="padding: 8px 14px; font-size: 1.2rem; font-weight: 700; border-radius: 6px; background: #1e293b; color: #fff; cursor: pointer;">+</button>
+                        </div>
                     </div>
                 </div>
 
