@@ -15,7 +15,14 @@ $usuario = exigirLoginPagina();
 </head>
 <body>
     <header>
-        <a href="inicio.php">Voltar</a>
+        <a href="inicio.php">Início</a>
+        <?php if (temPermissao('paginas', 'cadastro.php', $usuario)): ?>
+            <a href="cadastro.php">Novo Cadastro</a>
+        <?php endif; ?>
+        <?php if (temPermissao('paginas', 'patio.php', $usuario)): ?>
+            <a href="patio.php">Pátio</a>
+        <?php endif; ?>
+        <a href="../../api/logout.php">Sair</a>
     </header>
 
     <section>
@@ -68,6 +75,8 @@ $usuario = exigirLoginPagina();
                 </div>
             </fieldset>
         </form>
+
+        <div id="detalhesPessoaCard" class="escondido" style="margin-top: 20px; padding: 18px 22px; border: 1px solid #cbd5e1; border-radius: 10px; background: #ffffff; box-shadow: 0 4px 10px rgba(15, 23, 42, 0.05);"></div>
 
         <div id="tabelaPessoasContainer" style="margin-top: 22px; overflow-x: auto;">
             <table>

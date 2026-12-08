@@ -10,14 +10,16 @@ $gruposMenu = [
         ['arquivo' => 'visitantes.php', 'titulo' => 'Registrar Acessos', 'desc' => 'Entrada e saída de visitantes'],
         ['arquivo' => 'liberacoes.php', 'titulo' => 'Liberações', 'desc' => 'Acessos pré-autorizados'],
         ['arquivo' => 'movimentacao_moradores.php', 'titulo' => 'Acesso de Moradores', 'desc' => 'Registro de moradores e veículos'],
+        ['arquivo' => 'reservas_salao.php', 'titulo' => 'Reservas do Salão', 'desc' => 'Calendário e agendamento do salão de festas'],
     ],
     'Cadastros' => [
         ['arquivo' => 'cadastro.php', 'titulo' => 'Novo Cadastro', 'desc' => 'Proprietários, moradores e aluguel'],
         ['arquivo' => 'pessoas.php', 'titulo' => 'Pessoas', 'desc' => 'Consulta e gestão de moradores'],
-        ['arquivo' => 'veiculos.php', 'titulo' => 'Veículos', 'desc' => 'Placas e veículos cadastrados'],
+        // ['arquivo' => 'veiculos.php', 'titulo' => 'Veículos', 'desc' => 'Placas e veículos cadastrados'],
         ['arquivo' => 'estrutura.php', 'titulo' => 'Ruas, Lotes e Casas', 'desc' => 'Mapa e unidades do condomínio'],
     ],
     'Consultas & Relatórios' => [
+        ['arquivo' => 'visitantes_historico.php', 'titulo' => 'Histórico de Visitas', 'desc' => 'Saídas registradas de visitantes, entregadores e prestadores'],
         ['arquivo' => 'historico.php', 'titulo' => 'Histórico de Acessos', 'desc' => 'Entradas e saídas anteriores'],
         ['arquivo' => 'ocorrencias.php', 'titulo' => 'Ocorrências', 'desc' => 'Registros e observações da portaria'],
     ],

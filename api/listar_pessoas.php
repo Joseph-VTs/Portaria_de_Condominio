@@ -112,10 +112,58 @@ try {
     $stmt->execute($params);
     $linhas = $stmt->fetchAll();
 
+    // Consulta detalhada de veículos por pessoa
+    $veiculosPorPessoa = [];
+    $stmtVeiculos = $pdo->query('
+        SELECT id, id_proprietario, modelo, cor, tipo_placa, numero_placa
+        FROM veiculos
+        ORDER BY numero_placa ASC
+    ');
+    foreach ($stmtVeiculos->fetchAll() as $v) {
+        $pid = (int) $v['id_proprietario'];
+        $veiculosPorPessoa[$pid][] = [
+            'id'           => (int) $v['id'],
+            'modelo'       => (string) $v['modelo'],
+            'cor'          => (string) $v['cor'],
+            'tipo_placa'   => (string) $v['tipo_placa'],
+            'numero_placa' => (string) $v['numero_placa'],
+        ];
+    }
+
+    // Consulta detalhada de lotes/casas por pessoa
+    $imoveisPorPessoa = [];
+    $stmtImoveis = $pdo->query('
+        SELECT DISTINCT
+            p.id AS id_pessoa,
+            l.id AS id_lote,
+            r.nome AS nome_rua,
+            l.bloco,
+            l.numero_lote,
+            c.numero AS numero_casa
+        FROM pessoas p
+        LEFT JOIN lotes l ON l.id_proprietario = p.id
+            OR l.id IN (SELECT c2.id_lote FROM casas c2 WHERE c2.id_pessoa = p.id)
+        LEFT JOIN ruas r ON r.id = l.id_rua
+        LEFT JOIN casas c ON c.id_lote = l.id AND (c.id_pessoa = p.id OR l.id_proprietario = p.id)
+        WHERE l.id IS NOT NULL
+        ORDER BY r.nome ASC, l.bloco ASC, l.numero_lote ASC, c.numero ASC
+    ');
+    foreach ($stmtImoveis->fetchAll() as $im) {
+        $pid = (int) $im['id_pessoa'];
+        $imoveisPorPessoa[$pid][] = [
+            'id_lote'     => (int) $im['id_lote'],
+            'nome_rua'    => (string) ($im['nome_rua'] ?? ''),
+            'bloco'       => (string) ($im['bloco'] ?? ''),
+            'numero_lote' => (string) ($im['numero_lote'] ?? ''),
+            'numero_casa' => (string) ($im['numero_casa'] ?? ''),
+        ];
+    }
+
     $pessoas = [];
     foreach ($linhas as $linha) {
+        $pid = (int) $linha['id'];
         $item = [
-            'id'              => (int) $linha['id'],
+            'id'              => $pid,
             'tipo'            => (string) $linha['tipo'],
             'nome_completo'   => (string) $linha['nome_completo'],
             'ruas'            => (string) ($linha['ruas'] ?? ''),
@@ -124,6 +172,8 @@ try {
             'casas'           => (string) ($linha['casas'] ?? ''),
             'veiculos_resumo' => (string) ($linha['veiculos_resumo'] ?? ''),
             'placas'          => (string) ($linha['placas'] ?? ''),
+            'imoveis'         => $imoveisPorPessoa[$pid] ?? [],
+            'veiculos'        => $veiculosPorPessoa[$pid] ?? [],
         ];
 
         if ($podeVerDadosSensiveis) {
@@ -141,7 +191,6 @@ try {
         $pessoas[] = $item;
     }
 
-    // Opções auxiliares de blocos e lotes existentes para popular os filtros
     $blocosRows = $pdo->query('SELECT DISTINCT bloco FROM lotes WHERE bloco <> "" ORDER BY bloco ASC')->fetchAll();
     $lotesRows  = $pdo->query('SELECT DISTINCT numero_lote FROM lotes ORDER BY numero_lote ASC')->fetchAll();
 

@@ -11,10 +11,6 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-/**
- * Mapa central de permissões por perfil.
- * '*' significa acesso livre dentro daquele grupo (ex.: desenvolvedor).
- */
 function mapaPermissoes(): array
 {
     return [
@@ -29,13 +25,19 @@ function mapaPermissoes(): array
                 'visitantes.php',
                 'cadastro.php',
                 'usuarios.php',
-                'pessoas.php'
+                'pessoas.php',
+                'alternar_bloqueio_pessoa.php',
+                'estrutura.php',
+                'historico.php'
             ],
             'apis' => [
                 'listar_patio.php',
                 'registrar_saida_visitante.php',
                 'listar_pessoas.php',
                 'usuarios.php',
+                'listar_estrutura.php',
+                'criar_rua.php',
+                'listar_historico.php'
             ],
         ],
         'funcionario_adm' => [
@@ -44,12 +46,18 @@ function mapaPermissoes(): array
                 'patio.php',
                 'visitantes.php',
                 'cadastro.php',
-                'pessoas.php'
+                'pessoas.php',
+                'alternar_bloqueio_pessoa.php',
+                'estrutura.php',
+                'historico.php'
             ],
             'apis' => [
                 'listar_patio.php',
                 'registrar_saida_visitante.php',
-                'listar_pessoas.php'
+                'listar_pessoas.php',
+                'listar_estrutura.php',
+                'criar_rua.php',
+                'listar_historico.php'
             ],
         ],
         // Exemplo: funcionário comum restrito apenas a registrar acesso e ver o pátio
@@ -114,10 +122,6 @@ function temPermissao(string $tipo, string $recurso, ?array $usuario = null): bo
     return in_array($recurso, $regras, true);
 }
 
-/**
- * Protege a página atual automaticamente usando o mapa central.
- * Pode receber override opcional apenas se quiser forçar algo pontual.
- */
 function exigirLoginPagina(array $perfisPermitidos = [], string $caminhoLogin = 'login.php'): array
 {
     $usuario = usuarioLogado();

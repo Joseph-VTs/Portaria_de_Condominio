@@ -103,3 +103,19 @@ CREATE TABLE movimentacoes_visitantes(
 -- Se visitante for = 'Visita' e trocar para = 'Prestador de Serviço'
 -- movimentacoes, pessoas, veiculos foram separados para separar Morador de Visitante
 -- visitantes bloqueado = 1: Trancado na portaria, e cadastro deve receber vermelho
+
+
+-- Salão de Festas
+CREATE TABLE IF NOT EXISTS reservas_salao (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_pessoa INT NOT NULL,
+    id_lote INT NULL,
+    data_reserva DATE NOT NULL,
+    observacao VARCHAR(255) NULL,
+    criado_por INT NULL,
+    criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_reserva_pessoa FOREIGN KEY (id_pessoa) REFERENCES pessoas(id),
+    CONSTRAINT fk_reserva_lote FOREIGN KEY (id_lote) REFERENCES lotes(id),
+    CONSTRAINT fk_reserva_usuario FOREIGN KEY (criado_por) REFERENCES usuarios(id),
+    CONSTRAINT uq_reserva_data UNIQUE (data_reserva)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

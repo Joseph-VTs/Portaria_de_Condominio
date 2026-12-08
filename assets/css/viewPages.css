@@ -423,3 +423,297 @@
     color: var(--text-muted);
     line-height: 1.35;
 }
+
+/* --- RESERVAS DO SALÃO (reservas_salao.php) --- */
+.salao-section {
+    max-width: 1280px;
+    margin: 0 auto;
+}
+
+.salao-fluxo-vertical {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-width: 0;
+}
+
+.salao-section .salao-form {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+}
+
+.salao-section .salao-form fieldset {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 22px;
+}
+
+.salao-topo-filtros {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.salao-campos-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+}
+
+.salao-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.salao-campo-destaque {
+    grid-column: span 2;
+}
+
+.salao-campo-obs {
+    grid-column: span 2;
+}
+
+.salao-campo select,
+.salao-campo input {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.salao-resumo-morador {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    min-height: 1.1em;
+}
+
+.salao-acoes-form {
+    margin-top: 16px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.salao-section #btnSalvarReserva {
+    min-width: 210px;
+}
+
+@media (max-width: 900px) {
+    .salao-topo-filtros {
+        grid-template-columns: 1fr;
+    }
+
+    .salao-campos-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .salao-campo-destaque,
+    .salao-campo-obs {
+        grid-column: span 2;
+    }
+}
+
+@media (max-width: 600px) {
+    .salao-campos-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .salao-campo-destaque,
+    .salao-campo-obs {
+        grid-column: span 1;
+    }
+
+    .salao-section #btnSalvarReserva {
+        width: 100%;
+    }
+}
+
+.salao-detalhe-card {
+    padding: 18px 20px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-left: 4px solid #64748b;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.05);
+}
+
+.salao-detalhe-card h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 8px;
+}
+
+.salao-detalhe-card p {
+    font-size: 0.92rem;
+    margin: 4px 0;
+    color: var(--text-main);
+    word-break: break-word;
+}
+
+.calendario-card {
+    min-width: 0;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+}
+
+.calendario-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.calendario-topo h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--primary);
+    text-transform: capitalize;
+    text-align: center;
+}
+
+.calendario-nav-btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    background-color: var(--primary);
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.2s ease;
+}
+
+.calendario-nav-btn:hover {
+    background-color: var(--primary-hover);
+}
+
+.calendario-semana {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 8px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.calendario-dias {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.cal-dia {
+    min-height: 82px;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background-color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    text-align: left;
+    min-width: 0;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cal-dia:hover:not(.cal-dia-vazio):not(.cal-dia-passado) {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+}
+
+.cal-dia-numero {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.cal-dia-tag {
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 4px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cal-dia-vazio {
+    background-color: transparent;
+    border-color: transparent;
+    cursor: default;
+}
+
+.cal-dia-passado {
+    background-color: #f8fafc;
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+
+.cal-dia-passado .cal-dia-numero {
+    color: #94a3b8;
+}
+
+.cal-dia-reservado {
+    background-color: #e2e8f0;
+    border-color: #94a3b8;
+    color: #334155;
+}
+
+.cal-dia-reservado .cal-dia-numero {
+    color: #334155;
+}
+
+.cal-dia-reservado .cal-dia-tag {
+    background-color: #64748b;
+    color: #ffffff;
+}
+
+.cal-dia-selecionado {
+    border: 2px solid var(--accent);
+    background-color: #ecfdf5;
+}
+
+.cal-dia-selecionado .cal-dia-tag {
+    background-color: var(--accent);
+    color: #ffffff;
+}
+
+.calendario-legenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 14px;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+}
+
+.legenda-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.legenda-cor {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    border: 1px solid #94a3b8;
+}

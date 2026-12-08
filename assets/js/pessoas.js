@@ -1,4 +1,4 @@
-import { mostrarAlerta, preencherSelect } from './ui.js';
+import { mostrarAlerta, preencherSelect, setBotaoCarregando } from './ui.js';
 
 const formFiltroPessoas = document.getElementById('formFiltroPessoas');
 const filtroTipoPessoa = document.getElementById('filtroTipoPessoa');
@@ -7,9 +7,12 @@ const filtroBlocoPessoa = document.getElementById('filtroBlocoPessoa');
 const filtroLotePessoa = document.getElementById('filtroLotePessoa');
 const inputBuscaPessoa = document.getElementById('inputBuscaPessoa');
 
+const detalhesPessoaCard = document.getElementById('detalhesPessoaCard');
 const theadPessoas = document.getElementById('theadPessoas');
 const tbodyPessoas = document.getElementById('tbodyPessoas');
 
+let pessoasCache = [];
+let podeVerSensiveisCache = false;
 let filtrosCarregados = false;
 let timerBusca = null;
 
@@ -35,6 +38,95 @@ function formatarDocumentoExibicao(tipoDoc, numeroDoc) {
     return tipoDoc ? `${tipoDoc}: ${formatado}` : formatado;
 }
 
+function fecharDetalhes() {
+    if (!detalhesPessoaCard) return;
+    detalhesPessoaCard.classList.add('escondido');
+    detalhesPessoaCard.innerHTML = '';
+}
+
+function abrirDetalhesPessoa(pessoa) {
+    if (!detalhesPessoaCard || !pessoa) return;
+
+    const imoveisLista = Array.isArray(pessoa.imoveis) && pessoa.imoveis.length
+        ? pessoa.imoveis.map((im) => {
+            const partes = [
+                im.nome_rua ? `Rua: ${escaparHtml(im.nome_rua)}` : null,
+                im.bloco ? `Bloco: ${escaparHtml(im.bloco)}` : null,
+                im.numero_lote ? `Lote: ${escaparHtml(im.numero_lote)}` : null,
+                im.numero_casa ? `Casa: ${escaparHtml(im.numero_casa)}` : null,
+            ].filter(Boolean);
+            return `<li style="margin: 4px 0;">${partes.join(' • ') || '-'}</li>`;
+        }).join('')
+        : '<li style="margin: 4px 0;">Nenhum imóvel vinculado.</li>';
+
+    const veiculosLista = Array.isArray(pessoa.veiculos) && pessoa.veiculos.length
+        ? pessoa.veiculos.map((v) => {
+            const placaInfo = v.tipo_placa ? `${escaparHtml(v.tipo_placa)}: ${escaparHtml(v.numero_placa)}` : escaparHtml(v.numero_placa);
+            return `<li style="margin: 4px 0;">${escaparHtml(v.modelo)} (${escaparHtml(v.cor)}) — ${placaInfo}</li>`;
+        }).join('')
+        : '<li style="margin: 4px 0;">Nenhum veículo vinculado.</li>';
+
+    const blocoSensivelHtml = podeVerSensiveisCache
+        ? `
+            <p style="margin: 4px 0;"><strong>Documento:</strong> ${escaparHtml(formatarDocumentoExibicao(pessoa.tipo_documento, pessoa.numero_documento))}</p>
+            <p style="margin: 4px 0;"><strong>Status:</strong> ${Number(pessoa.bloqueado) === 1 ? 'Bloqueado' : 'Ativo'}</p>
+            <p style="margin: 4px 0;"><strong>Cadastrado em:</strong> ${escaparHtml(pessoa.criado_em || '-')}</p>
+        `
+        : '';
+
+    detalhesPessoaCard.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px;">
+            <h3 style="margin: 0; font-size: 1.15rem; font-weight: 700; color: var(--primary);">Detalhes — ${escaparHtml(pessoa.nome_completo)}</h3>
+            <button type="button" id="btnFecharDetalhesPessoa" style="padding: 6px 12px; border-radius: 6px; background: #e2e8f0; color: #0f172a; font-weight: 600; cursor: pointer;">Fechar</button>
+        </div>
+        <p style="margin: 4px 0;"><strong>Tipo:</strong> ${escaparHtml(pessoa.tipo)}</p>
+        ${blocoSensivelHtml}
+        <div style="margin-top: 10px;">
+            <strong style="display: block; margin-bottom: 4px;">Imóveis / Lotes:</strong>
+            <ul style="padding-left: 18px; list-style: disc;">${imoveisLista}</ul>
+        </div>
+        <div style="margin-top: 10px;">
+            <strong style="display: block; margin-bottom: 4px;">Veículos:</strong>
+            <ul style="padding-left: 18px; list-style: disc;">${veiculosLista}</ul>
+        </div>
+    `;
+
+    detalhesPessoaCard.classList.remove('escondido');
+
+    const btnFechar = document.getElementById('btnFecharDetalhesPessoa');
+    if (btnFechar) {
+        btnFechar.addEventListener('click', fecharDetalhes);
+    }
+}
+
+async function alternarBloqueio(idPessoa, novoBloqueado, botaoEl) {
+    try {
+        setBotaoCarregando(botaoEl, true);
+        const resp = await fetch('../../api/alternar_bloqueio_pessoa.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                id_pessoa: Number(idPessoa),
+                bloqueado: Number(novoBloqueado),
+            }),
+        });
+        const dados = await resp.json();
+
+        if (!resp.ok || !dados.ok) {
+            mostrarAlerta(dados.mensagem || 'Erro ao atualizar bloqueio.', 'erro');
+            return;
+        }
+
+        mostrarAlerta(dados.mensagem || 'Status atualizado.', 'sucesso');
+        await carregarPessoas();
+    } catch (err) {
+        console.error(err);
+        mostrarAlerta('Falha de comunicação ao alterar status.', 'erro');
+    } finally {
+        setBotaoCarregando(botaoEl, false);
+    }
+}
+
 function renderizarCabecalho(podeVerSensiveis) {
     if (!theadPessoas) return;
 
@@ -42,7 +134,7 @@ function renderizarCabecalho(podeVerSensiveis) {
         theadPessoas.innerHTML = `
             <tr>
                 <th colspan="3">Pessoa</th>
-                <th colspan="3">Endereço / Veículos</th>
+                <th colspan="3">Endereço / Veículos / Ações</th>
             </tr>
             <tr>
                 <th>Nome</th>
@@ -50,20 +142,21 @@ function renderizarCabecalho(podeVerSensiveis) {
                 <th>Documento / Status</th>
                 <th>Rua / Bloco / Lote / Casa</th>
                 <th>Veículos</th>
-                <th>Cadastro</th>
+                <th>Ações</th>
             </tr>
         `;
     } else {
         theadPessoas.innerHTML = `
             <tr>
                 <th colspan="2">Pessoa</th>
-                <th colspan="2">Endereço / Veículos</th>
+                <th colspan="3">Endereço / Veículos / Ações</th>
             </tr>
             <tr>
                 <th>Nome</th>
                 <th>Tipo</th>
                 <th>Rua / Bloco / Lote / Casa</th>
                 <th>Veículos</th>
+                <th>Ações</th>
             </tr>
         `;
     }
@@ -72,7 +165,7 @@ function renderizarCabecalho(podeVerSensiveis) {
 function renderizarLinhas(pessoas, podeVerSensiveis) {
     if (!tbodyPessoas) return;
 
-    const totalColunas = podeVerSensiveis ? 6 : 4;
+    const totalColunas = podeVerSensiveis ? 6 : 5;
 
     if (!Array.isArray(pessoas) || pessoas.length === 0) {
         tbodyPessoas.innerHTML = `
@@ -94,10 +187,22 @@ function renderizarLinhas(pessoas, podeVerSensiveis) {
         const enderecoHtml = enderecoPartes.length ? enderecoPartes.join(' • ') : '-';
         const veiculosHtml = p.veiculos_resumo ? escaparHtml(p.veiculos_resumo) : '-';
 
+        const btnDetalhesHtml = `
+            <button
+                type="button"
+                class="btn-ver-detalhes-pessoa"
+                data-id-pessoa="${p.id}"
+                style="padding: 6px 12px; border-radius: 6px; background: var(--primary); color: #fff; font-weight: 600; cursor: pointer;"
+            >Detalhes</button>
+        `;
+
         if (podeVerSensiveis) {
             const docTexto = formatarDocumentoExibicao(p.tipo_documento, p.numero_documento);
-            const statusTexto = Number(p.bloqueado) === 1 ? 'Bloqueado' : 'Ativo';
-            const dataCadastro = p.criado_em ? String(p.criado_em).slice(0, 10) : '-';
+            const estaBloqueado = Number(p.bloqueado) === 1;
+            const statusTexto = estaBloqueado ? 'Bloqueado' : 'Ativo';
+            const proximoBloqueado = estaBloqueado ? 0 : 1;
+            const textoBotaoBloqueio = estaBloqueado ? 'Desbloquear' : 'Bloquear';
+            const corBotaoBloqueio = estaBloqueado ? '#16a34a' : '#dc2626';
 
             return `
                 <tr>
@@ -106,7 +211,16 @@ function renderizarLinhas(pessoas, podeVerSensiveis) {
                     <td>${escaparHtml(docTexto)} (${escaparHtml(statusTexto)})</td>
                     <td>${enderecoHtml}</td>
                     <td>${veiculosHtml}</td>
-                    <td>${escaparHtml(dataCadastro)}</td>
+                    <td style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+                        ${btnDetalhesHtml}
+                        <button
+                            type="button"
+                            class="btn-toggle-bloqueio-pessoa"
+                            data-id-pessoa="${p.id}"
+                            data-proximo-bloqueio="${proximoBloqueado}"
+                            style="padding: 6px 12px; border-radius: 6px; background: ${corBotaoBloqueio}; color: #fff; font-weight: 600; cursor: pointer;"
+                        >${textoBotaoBloqueio}</button>
+                    </td>
                 </tr>
             `;
         }
@@ -117,9 +231,28 @@ function renderizarLinhas(pessoas, podeVerSensiveis) {
                 <td>${escaparHtml(p.tipo)}</td>
                 <td>${enderecoHtml}</td>
                 <td>${veiculosHtml}</td>
+                <td>${btnDetalhesHtml}</td>
             </tr>
         `;
     }).join('');
+
+    for (const btn of tbodyPessoas.querySelectorAll('.btn-ver-detalhes-pessoa')) {
+        btn.addEventListener('click', () => {
+            const id = Number(btn.dataset.idPessoa);
+            const encontrada = pessoasCache.find((item) => Number(item.id) === id);
+            if (encontrada) {
+                abrirDetalhesPessoa(encontrada);
+            }
+        });
+    }
+
+    for (const btn of tbodyPessoas.querySelectorAll('.btn-toggle-bloqueio-pessoa')) {
+        btn.addEventListener('click', () => {
+            const id = Number(btn.dataset.idPessoa);
+            const proximo = Number(btn.dataset.proximoBloqueio);
+            alternarBloqueio(id, proximo, btn);
+        });
+    }
 }
 
 function popularFiltrosAuxiliares(dados) {
@@ -174,9 +307,11 @@ async function carregarPessoas() {
         }
 
         popularFiltrosAuxiliares(dados);
-        const podeVerSensiveis = Boolean(dados.pode_ver_dados_sensiveis);
-        renderizarCabecalho(podeVerSensiveis);
-        renderizarLinhas(dados.pessoas || [], podeVerSensiveis);
+        podeVerSensiveisCache = Boolean(dados.pode_ver_dados_sensiveis);
+        pessoasCache = Array.isArray(dados.pessoas) ? dados.pessoas : [];
+
+        renderizarCabecalho(podeVerSensiveisCache);
+        renderizarLinhas(pessoasCache, podeVerSensiveisCache);
     } catch (err) {
         console.error(err);
         mostrarAlerta('Falha de comunicação ao buscar pessoas.', 'erro');
