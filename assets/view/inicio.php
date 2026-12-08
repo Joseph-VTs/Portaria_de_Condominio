@@ -19,6 +19,10 @@ $usuario = exigirLoginPagina();
             <a href="patio.php">Pátio</a>
         <?php endif; ?>
 
+        <?php if (temPermissao('paginas', 'cadastro.php', $usuario)): ?>
+            <a href="cadastro.php">Cadastro</a>
+        <?php endif; ?>
+
         <?php if (temPermissao('paginas', 'visitantes.php', $usuario)): ?>
             <a href="visitantes.php">Registrar Acessos</a>
         <?php endif; ?>
@@ -26,6 +30,7 @@ $usuario = exigirLoginPagina();
         <?php if (temPermissao('paginas', 'usuarios.php', $usuario)): ?>
             <a href="usuarios.php">Usuários</a>
         <?php endif; ?>
+        <a href="../../api/logout.php">Sair</a>
     </header>
 </body>
 </html>

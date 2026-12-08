@@ -24,10 +24,10 @@ function mapaPermissoes(): array
         ],
         'sindico_adm' => [
             'paginas' => [
+                'inicio.php',
                 'patio.php',
                 'visitantes.php',
                 'cadastro.php',
-                'registro_acessos.php',
                 'usuarios.php',
             ],
             'apis' => [
@@ -38,10 +38,10 @@ function mapaPermissoes(): array
         ],
         'funcionario_adm' => [
             'paginas' => [
+                'inicio.php',
                 'patio.php',
                 'visitantes.php',
                 'cadastro.php',
-                'registro_acessos.php',
             ],
             'apis' => [
                 'listar_patio.php',
@@ -51,8 +51,9 @@ function mapaPermissoes(): array
         // Exemplo: funcionário comum restrito apenas a registrar acesso e ver o pátio
         'funcionario' => [
             'paginas' => [
+                'inicio.php',
                 'patio.php',
-                'registro_acessos.php',
+                'visitantes.php',
             ],
             'apis' => [
                 'listar_patio.php',
