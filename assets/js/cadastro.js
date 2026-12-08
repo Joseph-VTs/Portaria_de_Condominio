@@ -34,6 +34,7 @@ const inputNumeroPlacaEl = document.getElementById('inputNumeroPlaca');
 const cardResumoCadastro = document.getElementById('cardResumoCadastro');
 
 let todosOsLotes = [];
+let todasAsCasas = [];
 
 async function lerJsonSeguro(resp) {
     const texto = await resp.text();
@@ -65,31 +66,38 @@ function extrairNumeroLote(lote) {
     return match ? match[1] : String(lote.id ?? '');
 }
 
-// Retorna o número da casa vinculado ao lote (se vier na resposta da API)
-function extrairNumeroCasa(lote) {
-    if (!lote) return '';
-    return String(lote.numero_casa ?? lote.casa ?? '').trim();
-}
-
-// Atualiza o <select id="selectCasaExistente"> conforme o lote selecionado
+// Preenche o <select id="selectCasaExistente"> com os números das casas correspondentes ao lote
 function atualizarSelectCasa(loteEncontrado, manterCasaValor = '') {
     if (!selectCasaExistente) return;
 
-    const casasBase = loteEncontrado
-        ? todosOsLotes.filter((l) => {
-            const mesmaRua = String(l.id_rua) === String(loteEncontrado.id_rua);
-            const mesmoBloco = String(l.bloco) === String(loteEncontrado.bloco);
-            const mesmoLote = String(extrairNumeroLote(l)) === String(extrairNumeroLote(loteEncontrado));
-            return mesmaRua && mesmoBloco && mesmoLote;
-        })
-        : [];
+    if (!loteEncontrado) {
+        preencherSelect(selectCasaExistente, [], {
+            placeholder: 'Selecionar Casa',
+            valorKey: 'id',
+            labelKey: 'label',
+        });
+        selectCasaExistente.value = '';
+        return;
+    }
+
+    const casasDoLote = todasAsCasas.filter((c) => {
+        const bateIdLote = String(c.id_lote) === String(loteEncontrado.id);
+        const bateMesmoLoteFisico =
+            String(c.id_rua) === String(loteEncontrado.id_rua) &&
+            String(c.bloco) === String(loteEncontrado.bloco) &&
+            String(c.numero_lote) === String(loteEncontrado.numero_lote);
+        return bateIdLote || bateMesmoLoteFisico;
+    });
 
     const casasSet = new Set();
-    for (const item of casasBase) {
-        const numCasa = extrairNumeroCasa(item);
-        if (numCasa) {
-            casasSet.add(numCasa);
-        }
+    for (const c of casasDoLote) {
+        const num = String(c.numero ?? '').trim();
+        if (num) casasSet.add(num);
+    }
+
+    if (casasSet.size === 0 && loteEncontrado.numero_casa) {
+        const numFallback = String(loteEncontrado.numero_casa).trim();
+        if (numFallback) casasSet.add(numFallback);
     }
 
     const opcoesCasas = Array.from(casasSet).map((num) => ({
@@ -98,14 +106,14 @@ function atualizarSelectCasa(loteEncontrado, manterCasaValor = '') {
     }));
 
     preencherSelect(selectCasaExistente, opcoesCasas, {
-        placeholder: opcoesCasas.length ? 'Selecionar Casa' : 'Sem casa vinculada',
+        placeholder: opcoesCasas.length ? 'Selecionar Casa' : 'Sem casa cadastrada',
         valorKey: 'id',
         labelKey: 'label',
     });
 
-    const casaPadrao = manterCasaValor || extrairNumeroCasa(loteEncontrado);
-    if (casaPadrao && casasSet.has(String(casaPadrao))) {
-        selectCasaExistente.value = String(casaPadrao);
+    const alvo = manterCasaValor || String(loteEncontrado.numero_casa ?? '').trim();
+    if (alvo && casasSet.has(alvo)) {
+        selectCasaExistente.value = alvo;
     } else if (opcoesCasas.length === 1) {
         selectCasaExistente.value = opcoesCasas[0].id;
     } else {
@@ -124,10 +132,6 @@ function obterCasaSelecionada() {
     return '';
 }
 
-/**
- * Funil em cascata entre:
- * filtroRuaComum -> filtroBlocoComum -> selectProprietarioExistente -> selectLoteExistente -> selectCasaExistente
- */
 function atualizarFunilSelects({
     manterRua = '',
     manterBloco = '',
@@ -140,7 +144,7 @@ function atualizarFunilSelects({
     const propAtual = manterProprietarioId || selectProprietarioExistente.value;
     const loteAtual = manterLoteId || selectLoteExistente.value;
 
-    // 1. Ruas disponíveis
+    // 1. Ruas
     const baseRuas = todosOsLotes.filter((l) => {
         const okBloco = !blocoAtual || String(l.bloco) === blocoAtual;
         const okProp = !propAtual || String(l.id_proprietario) === propAtual;
@@ -165,7 +169,7 @@ function atualizarFunilSelects({
 
     const ruaFiltrada = filtroRuaComum.value;
 
-    // 2. Blocos disponíveis
+    // 2. Blocos
     const baseBlocos = todosOsLotes.filter((l) => {
         const okRua = !ruaFiltrada || String(l.id_rua) === ruaFiltrada;
         const okProp = !propAtual || String(l.id_proprietario) === propAtual;
@@ -193,7 +197,7 @@ function atualizarFunilSelects({
 
     const blocoFiltrado = filtroBlocoComum.value;
 
-    // 3. Proprietários disponíveis (apenas o nome)
+    // 3. Proprietários (somente o nome)
     const baseProps = todosOsLotes.filter((l) => {
         const okRua = !ruaFiltrada || String(l.id_rua) === ruaFiltrada;
         const okBloco = !blocoFiltrado || String(l.bloco) === blocoFiltrado;
@@ -222,7 +226,7 @@ function atualizarFunilSelects({
 
     const propFiltrado = selectProprietarioExistente.value;
 
-    // 4. Lotes disponíveis (apenas o número do lote)
+    // 4. Lotes (somente o número do lote)
     const baseLotes = todosOsLotes.filter((l) => {
         const okRua = !ruaFiltrada || String(l.id_rua) === ruaFiltrada;
         const okBloco = !blocoFiltrado || String(l.bloco) === blocoFiltrado;
@@ -251,7 +255,6 @@ function atualizarFunilSelects({
     atualizarCardResumo();
 }
 
-// Carrega ruas e lotes existentes para popular os selects
 async function carregarOpcoesFormulario() {
     try {
         const resp = await fetch('../../api/listar_opcoes_cadastro.php');
@@ -265,6 +268,7 @@ async function carregarOpcoesFormulario() {
         });
 
         todosOsLotes = dados.lotes || [];
+        todasAsCasas = dados.casas || [];
         atualizarFunilSelects();
     } catch (err) {
         console.error('Erro ao carregar opções:', err);
@@ -331,7 +335,6 @@ if (selectCasaExistente) {
     selectCasaExistente.addEventListener('change', atualizarCardResumo);
 }
 
-// Alterna exibição de veículo
 function atualizarEstadoVeiculo() {
     if (possuiVeiculo.checked) {
         formVeiculo.classList.remove('escondido');
@@ -343,7 +346,6 @@ function atualizarEstadoVeiculo() {
     atualizarCardResumo();
 }
 
-// Alterna Proprietário x Morador / Aluguel
 function atualizarEstadoTipoPessoa() {
     const tipo = selectTipoPessoa.value;
     if (tipo === 'Morador' || tipo === 'Aluguel') {
@@ -358,7 +360,6 @@ function atualizarEstadoTipoPessoa() {
     atualizarCardResumo();
 }
 
-// Formata documento conforme tipo selecionado
 function formatarDocumento() {
     const tipo = selectTipoDeDocumento.value;
     if (!tipo) {
@@ -389,7 +390,6 @@ function formatarDocumento() {
     atualizarCardResumo();
 }
 
-// Card embaixo com todas as informações preenchidas
 function atualizarCardResumo() {
     if (!cardResumoCadastro) return;
 
@@ -486,7 +486,6 @@ selectTipoDeDocumento.addEventListener('change', () => {
 
 inputNumeroDoDocumento.addEventListener('input', formatarDocumento);
 
-// Envio do formulário (Create)
 formNovaPessoa.addEventListener('submit', async (evento) => {
     evento.preventDefault();
 

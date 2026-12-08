@@ -107,6 +107,29 @@
     color: #0f172a;
 }
 
+/* Card de resumo dinâmico no cadastro */
+#cardResumoCadastro {
+    margin-top: 20px;
+    padding: 18px 22px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background-color: var(--bg-card);
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+#cardResumoCadastro h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 10px;
+}
+
+#cardResumoCadastro p {
+    font-size: 1rem;
+    color: var(--text-main);
+    margin: 5px 0;
+}
+
 @media (max-width: 720px) {
     .destino-linha-tripla {
         grid-template-columns: 1fr;
@@ -263,7 +286,6 @@
     opacity: 0.65;
     cursor: not-allowed;
 }
-
 
 .campo-senha-wrapper {
     position: relative;
