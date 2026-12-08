@@ -15,7 +15,7 @@ $usuario = exigirLoginPagina();
 </head>
 <body>
     <header>
-        <a href="inicio.php">Início</a>
+        <a href="inicio.php">Voltar</a>
         <a href="../../api/logout.php">Sair (<?= htmlspecialchars($usuario['login'], ENT_QUOTES, 'UTF-8') ?>)</a>
     </header>
 

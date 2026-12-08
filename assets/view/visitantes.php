@@ -18,7 +18,7 @@ $usuario = exigirLoginPagina();
 
 <body>
     <header>
-        <a href="inicio.php">Início</a>
+        <a href="inicio.php">Voltar</a>
     </header>
 
     <section>

@@ -29,10 +29,12 @@ function mapaPermissoes(): array
                 'visitantes.php',
                 'cadastro.php',
                 'usuarios.php',
+                'pessoas.php'
             ],
             'apis' => [
                 'listar_patio.php',
                 'registrar_saida_visitante.php',
+                'listar_pessoas.php',
                 'usuarios.php',
             ],
         ],
@@ -42,10 +44,12 @@ function mapaPermissoes(): array
                 'patio.php',
                 'visitantes.php',
                 'cadastro.php',
+                'pessoas.php'
             ],
             'apis' => [
                 'listar_patio.php',
                 'registrar_saida_visitante.php',
+                'listar_pessoas.php'
             ],
         ],
         // Exemplo: funcionário comum restrito apenas a registrar acesso e ver o pátio
@@ -54,10 +58,12 @@ function mapaPermissoes(): array
                 'inicio.php',
                 'patio.php',
                 'visitantes.php',
+                'pessoas.php'
             ],
             'apis' => [
                 'listar_patio.php',
                 'registrar_saida_visitante.php',
+                'listar_pessoas.php'
             ],
         ],
         'morador' => [
