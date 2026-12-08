@@ -39,7 +39,7 @@ try {
         $stmt = $pdo->query('
             SELECT id, nome, login, email, telefone, perfil, ativo, criado_em, ultimo_acesso
             FROM usuarios
-            WHERE perfil IN ("funcionario_adm", "sindico_adm", "morador", "funcionario", "desenvolvedor")
+            WHERE perfil IN ("funcionario_adm", "sindico_adm", "morador", "funcionario")
             ORDER BY perfil DESC, nome ASC
         ');
         echo json_encode(['ok' => true, 'usuarios' => $stmt->fetchAll()]);

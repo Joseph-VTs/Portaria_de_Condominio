@@ -48,11 +48,10 @@ $usuario = exigirLoginPagina();
                             <option value="RG">RG</option>
                             <option value="CNH">CNH</option>
                         </select>
-                    </div>
-
-                    <div>
-                        <label for="inputNumeroDoDocumento">Número</label>
-                        <input type="text" placeholder="Número do Documento" id="inputNumeroDoDocumento" name="numero_documento" disabled>
+                        <div>
+                            <label for="inputNumeroDoDocumento">Número</label>
+                            <input type="text" placeholder="Número do Documento" id="inputNumeroDoDocumento" name="numero_documento" disabled>
+                        </div>
                     </div>
                 </div>
             </fieldset>
@@ -76,6 +75,11 @@ $usuario = exigirLoginPagina();
                     <div>
                         <label for="inputNumeroLote">Lote</label>
                         <input type="number" placeholder="Nº do Lote" id="inputNumeroLote" name="numero_lote" min="1">
+                    </div>
+
+                    <div id="campoCasaProprietario">
+                        <label for="inputNumeroCasa">Casa</label>
+                        <input type="text" placeholder="Número da Casa" id="inputNumeroCasa" name="numero_casa" maxlength="45">
                     </div>
                 </div>
 
@@ -107,12 +111,12 @@ $usuario = exigirLoginPagina();
                             <option value="">Selecionar Lote</option>
                         </select>
                     </div>
-                </div>
 
-                <div>
-                    <div>
-                        <label for="inputNumeroCasa">Casa</label>
-                        <input type="text" placeholder="Número da Casa" id="inputNumeroCasa" name="numero_casa" maxlength="45">
+                    <div id="campoCasaExistente">
+                        <label for="selectCasaExistente">Casa</label>
+                        <select id="selectCasaExistente" name="numero_casa_select">
+                            <option value="">Selecionar Casa</option>
+                        </select>
                     </div>
                 </div>
             </fieldset>
@@ -150,6 +154,8 @@ $usuario = exigirLoginPagina();
 
             <button type="submit" id="btnSalvarNovaPessoa">Salvar</button>
         </form>
+
+        <div id="cardResumoCadastro" class="escondido" style="margin-top: 20px; padding: 16px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc;"></div>
     </section>
 
     <script type="module" src="../js/cadastro.js"></script>
