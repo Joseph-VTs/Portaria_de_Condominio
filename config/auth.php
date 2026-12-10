@@ -28,7 +28,8 @@ function mapaPermissoes(): array
                 'pessoas.php',
                 'alternar_bloqueio_pessoa.php',
                 'estrutura.php',
-                'historico.php'
+                'reservas_salao.php',
+                'visitantes_historico.php'
             ],
             'apis' => [
                 'listar_patio.php',
@@ -37,7 +38,9 @@ function mapaPermissoes(): array
                 'usuarios.php',
                 'listar_estrutura.php',
                 'criar_rua.php',
-                'listar_historico.php'
+                'reservas_salao.php',
+                'listar_visitantes_historico.php',
+                'alternar_bloqueio_pessoa.php'
             ],
         ],
         'funcionario_adm' => [
@@ -46,18 +49,23 @@ function mapaPermissoes(): array
                 'patio.php',
                 'visitantes.php',
                 'cadastro.php',
+                'usuarios.php',
                 'pessoas.php',
                 'alternar_bloqueio_pessoa.php',
                 'estrutura.php',
-                'historico.php'
+                'reservas_salao.php',
+                'visitantes_historico.php'
             ],
             'apis' => [
                 'listar_patio.php',
                 'registrar_saida_visitante.php',
                 'listar_pessoas.php',
+                'usuarios.php',
                 'listar_estrutura.php',
                 'criar_rua.php',
-                'listar_historico.php'
+                'reservas_salao.php',
+                'listar_visitantes_historico.php',
+                'alternar_bloqueio_pessoa.php'
             ],
         ],
         // Exemplo: funcionário comum restrito apenas a registrar acesso e ver o pátio
@@ -66,12 +74,16 @@ function mapaPermissoes(): array
                 'inicio.php',
                 'patio.php',
                 'visitantes.php',
-                'pessoas.php'
+                'pessoas.php',
+                'reservas_salao.php',
+                'visitantes_historico.php'
             ],
             'apis' => [
                 'listar_patio.php',
                 'registrar_saida_visitante.php',
-                'listar_pessoas.php'
+                'listar_pessoas.php',
+                'reservas_salao.php',
+                'listar_visitantes_historico.php'
             ],
         ],
         'morador' => [

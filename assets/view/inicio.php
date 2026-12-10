@@ -39,7 +39,17 @@ $gruposMenu = [
     <link rel="stylesheet" href="../css/viewPages.css">
 </head>
 <body>
-    <header>
+    <header
+        style="
+            display: flex;
+            justify-content: space-between;
+        "
+    >
+        <a href="#">⚙</a>
+        <div>
+            <p style="color: darkgrey"><b style="color: whitesmoke">Nome:</b> <?= htmlspecialchars($usuario['nome'], ENT_QUOTES, 'UTF-8') ?></p>
+            <p style="color: darkgrey"><b style="color: whitesmoke">Usuário:</b> <?= htmlspecialchars($usuario['login'], ENT_QUOTES, 'UTF-8') ?></p>
+        </div>
         <a href="../../api/logout.php">Sair</a>
     </header>
 

@@ -15,14 +15,7 @@ $usuario = exigirLoginPagina();
 </head>
 <body>
     <header>
-        <a href="inicio.php">Início</a>
-        <?php if (temPermissao('paginas', 'pessoas.php', $usuario)): ?>
-            <a href="pessoas.php">Pessoas</a>
-        <?php endif; ?>
-        <?php if (temPermissao('paginas', 'patio.php', $usuario)): ?>
-            <a href="patio.php">Pátio</a>
-        <?php endif; ?>
-        <a href="../../api/logout.php">Sair</a>
+        <a href="inicio.php">Voltar</a>
     </header>
 
     <section class="salao-section">
@@ -32,7 +25,15 @@ $usuario = exigirLoginPagina();
                 <fieldset>
                     <legend>Reservar Salão</legend>
 
+                    <!-- <div> -->
                     <div class="salao-topo-filtros">
+                        <div class="salao-campo">
+                            <label for="filtroTipoMoradorReserva">Filtrar por Tipo</label>
+                            <select id="filtroTipoMoradorReserva">
+                                <option value="">Todos os tipos</option>
+                            </select>
+                        </div>
+
                         <div class="salao-campo">
                             <label for="inputBuscaMoradorReserva">Pesquisar Morador</label>
                             <input
@@ -42,24 +43,32 @@ $usuario = exigirLoginPagina();
                                 maxlength="80"
                             >
                         </div>
-
-                        <div class="salao-campo">
-                            <label for="filtroTipoMoradorReserva">Filtrar por Tipo</label>
-                            <select id="filtroTipoMoradorReserva">
-                                <option value="">Todos os tipos</option>
-                            </select>
-                        </div>
+                    </div>
+                        
+                    <div class="salao-campo salao-campo-destaque">
+                        <label for="selectMoradorReserva">Morador / Responsável</label>
+                        <select id="selectMoradorReserva" name="id_pessoa" required>
+                            <option value="">Carregando moradores...</option>
+                        </select>
+                        <small id="resumoMoradorSelecionado" class="salao-resumo-morador"></small>
                     </div>
 
-                    <div class="salao-campos-grid">
-                        <div class="salao-campo salao-campo-destaque">
-                            <label for="selectMoradorReserva">Morador / Responsável</label>
-                            <select id="selectMoradorReserva" name="id_pessoa" required>
-                                <option value="">Carregando moradores...</option>
-                            </select>
-                            <small id="resumoMoradorSelecionado" class="salao-resumo-morador"></small>
-                        </div>
+                    <!-- <div class="salao-campo salao-campo-obs"> -->
+                    <div style="width: 100%;" class="salao-campo-obs">
+                        <label for="inputObsReserva">Observação (opcional)</label>
+                        <input
+                            type="text"
+                            id="inputObsReserva"
+                            name="observacao"
+                            placeholder="Ex.: Aniversário, 30 convidados..."
+                            maxlength="255"
 
+                            style="width: 100%;"
+                        >
+                    </div>
+
+                    <!-- <div class="salao-campos-grid"> -->
+                    <div>
                         <div class="salao-campo">
                             <label for="inputDataReserva">Data da Reserva</label>
                             <input
@@ -70,7 +79,6 @@ $usuario = exigirLoginPagina();
                                 required
                             >
                         </div>
-
                         <div class="salao-campo">
                             <label for="inputHoraInicio">Hora Início</label>
                             <input
@@ -80,7 +88,6 @@ $usuario = exigirLoginPagina();
                                 required
                             >
                         </div>
-
                         <div class="salao-campo">
                             <label for="inputHoraFim">Hora Fim</label>
                             <input
@@ -90,17 +97,6 @@ $usuario = exigirLoginPagina();
                                 required
                             >
                         </div>
-
-                        <div class="salao-campo salao-campo-obs">
-                            <label for="inputObsReserva">Observação (opcional)</label>
-                            <input
-                                type="text"
-                                id="inputObsReserva"
-                                name="observacao"
-                                placeholder="Ex.: Aniversário, 30 convidados..."
-                                maxlength="255"
-                            >
-                        </div>
                     </div>
 
                     <div class="salao-acoes-form">
@@ -108,9 +104,6 @@ $usuario = exigirLoginPagina();
                     </div>
                 </fieldset>
             </form>
-
-            <!-- Detalhes ao clicar em uma data com reserva -->
-            <div id="detalheReservaSalao" class="salao-detalhe-card escondido"></div>
 
             <!-- Bloco Inferior: Calendário Grande em Largura Total -->
             <div class="calendario-card">
@@ -144,6 +137,9 @@ $usuario = exigirLoginPagina();
                     </span>
                 </div>
             </div>
+
+            <!-- Detalhes ao clicar em uma data com reserva -->
+            <div id="detalheReservaSalao" class="salao-detalhe-card escondido"></div>
         </div>
     </section>
 

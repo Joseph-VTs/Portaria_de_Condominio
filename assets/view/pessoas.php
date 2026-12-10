@@ -15,14 +15,10 @@ $usuario = exigirLoginPagina();
 </head>
 <body>
     <header>
-        <a href="inicio.php">Início</a>
+        <a href="inicio.php">Voltar</a>
         <?php if (temPermissao('paginas', 'cadastro.php', $usuario)): ?>
             <a href="cadastro.php">Novo Cadastro</a>
         <?php endif; ?>
-        <?php if (temPermissao('paginas', 'patio.php', $usuario)): ?>
-            <a href="patio.php">Pátio</a>
-        <?php endif; ?>
-        <a href="../../api/logout.php">Sair</a>
     </header>
 
     <section>

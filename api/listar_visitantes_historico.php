@@ -33,7 +33,12 @@ try {
             mv.entrada_em,
             mv.saida_em,
             mv.obs,
-            vis.id AS id_visitante,
+            vv.id AS id_veiculo_visitante,
+            vv.modelo AS veiculo_modelo,
+            vv.cor AS veiculo_cor,
+            vv.tipo_placa,
+            vv.numero_placa,
+            vis.id AS id_visitantes,
             vis.tipo AS tipo_visitante,
             vis.primeiro_nome,
             vis.tipo_documento,
@@ -43,16 +48,12 @@ try {
             l.id_rua,
             r.nome AS nome_rua,
             l.bloco,
-            l.numero_lote,
-            vv.modelo AS veiculo_modelo,
-            vv.cor AS veiculo_cor,
-            vv.tipo_placa,
-            vv.numero_placa
+            l.numero_lote
         FROM movimentacoes_visitantes mv
-        INNER JOIN visitantes vis ON vis.id = mv.id_visitante
+        LEFT JOIN veiculos_visitantes vv ON vv.id = mv.id_veiculo_visitante
+        LEFT JOIN visitantes vis ON vis.id = vv.id_visitantes
         INNER JOIN lotes l ON l.id = mv.id_lote_destino
         INNER JOIN ruas r ON r.id = l.id_rua
-        LEFT JOIN veiculos_visitantes vv ON vv.id = mv.id_veiculo_visitante
         WHERE mv.saida_em IS NOT NULL
     ";
 
@@ -82,7 +83,7 @@ try {
         $like = '%' . $buscaFiltro . '%';
         $likePlacaSemHifen = '%' . str_replace('-', '', strtoupper($buscaFiltro)) . '%';
         $sql .= ' AND (
-            vis.primeiro_nome LIKE :b1
+            COALESCE(vis.primeiro_nome, "") LIKE :b1
             OR COALESCE(mv.obs, "") LIKE :b2
             OR r.nome LIKE :b3
             OR CAST(l.numero_lote AS CHAR) LIKE :b4
@@ -107,11 +108,16 @@ try {
 
     $registros = [];
     foreach ($linhas as $linha) {
+        $nomeExibido = trim((string) ($linha['primeiro_nome'] ?? ''));
+        if ($nomeExibido === '') {
+            $nomeExibido = (string) ($linha['obs'] ?? 'Registro de saída');
+        }
+
         $item = [
             'id_movimentacao' => (int) $linha['id_movimentacao'],
-            'id_visitante'    => (int) $linha['id_visitante'],
-            'tipo_visitante'  => (string) ($linha['tipo_visitante'] ?? ''),
-            'nome'            => (string) ($linha['primeiro_nome'] ?? ''),
+            'id_visitantes'    => $linha['id_visitantes'] !== null ? (int) $linha['id_visitantes'] : null,
+            'tipo_visitante'  => (string) ($linha['tipo_visitante'] ?? 'Visitante'),
+            'nome'            => $nomeExibido,
             'entrada_em'      => (string) ($linha['entrada_em'] ?? ''),
             'saida_em'        => (string) ($linha['saida_em'] ?? ''),
             'obs'             => (string) ($linha['obs'] ?? ''),

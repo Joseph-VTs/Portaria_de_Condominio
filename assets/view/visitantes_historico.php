@@ -9,9 +9,18 @@ $usuario = exigirLoginPagina();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Histórico de Visitantes e Acessos — Portaria</title>
+    <title>Histórico das Visitas — Portaria</title>
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/viewPages.css">
+    <link rel="stylesheet" href="../css/visitantes_historico.css">
+    <style>
+        b{
+            color: black;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+    </style>
+
 </head>
 <body>
     <header>
@@ -64,9 +73,9 @@ $usuario = exigirLoginPagina();
             </fieldset>
         </form>
 
-        <div id="cardDetalheSaida" class="escondido" style="margin-top: 20px; padding: 18px 22px; border: 1px solid #cbd5e1; border-radius: 10px; background: #ffffff; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);"></div>
+        <div id="cardDetalheSaida" class="escondido"></div>
 
-        <div style="margin-top: 22px; overflow-x: auto;">
+        <div>
             <table>
                 <thead id="theadVisitantesHist"></thead>
                 <tbody id="tbodyVisitantesHist">

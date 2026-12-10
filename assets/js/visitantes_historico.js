@@ -24,11 +24,17 @@ function escaparHtml(valor) {
         .replace(/"/g, '&quot;');
 }
 
-function formatarDataHora(isoOuSql) {
-    if (!isoOuSql) return '-';
+function parseDataSql(isoOuSql) {
+    if (!isoOuSql) return null;
     const normalizada = String(isoOuSql).replace(' ', 'T');
     const data = new Date(normalizada);
-    if (Number.isNaN(data.getTime())) return String(isoOuSql);
+    return Number.isNaN(data.getTime()) ? null : data;
+}
+
+function formatarDataHora(isoOuSql) {
+    if (!isoOuSql) return '-';
+    const data = parseDataSql(isoOuSql);
+    if (!data) return String(isoOuSql);
     return data.toLocaleString('pt-BR', {
         day: '2-digit',
         month: '2-digit',
@@ -36,6 +42,20 @@ function formatarDataHora(isoOuSql) {
         hour: '2-digit',
         minute: '2-digit',
     });
+}
+
+function calcularPermanencia(entradaStr, saidaStr) {
+    const entrada = parseDataSql(entradaStr);
+    const saida = parseDataSql(saidaStr);
+    if (!entrada || !saida) return '-';
+
+    const diffMin = Math.max(0, Math.round((saida.getTime() - entrada.getTime()) / 60000));
+    if (diffMin < 60) {
+        return `${diffMin} min`;
+    }
+    const horas = Math.floor(diffMin / 60);
+    const minutos = diffMin % 60;
+    return minutos > 0 ? `${horas}h ${minutos}min` : `${horas}h`;
 }
 
 function formatarDocumentoExibicao(tipoDoc, numeroDoc) {
@@ -70,30 +90,69 @@ function abrirCardCompleto(item) {
     const veiculo = [
         item.veiculo_modelo || null,
         item.veiculo_cor || null,
-        item.numero_placa ? `${escaparHtml(item.numero_placa)}${item.tipo_placa ? ` (${escaparHtml(item.tipo_placa)})` : ''}` : null,
+        item.numero_placa
+            ? `Placa: ${escaparHtml(item.numero_placa)}${item.tipo_placa ? ` (${escaparHtml(item.tipo_placa)})` : ''}`
+            : null,
     ].filter(Boolean).join(' • ') || 'A pé / Sem veículo';
 
-    const dadosSensiveisHtml = podeVerSensiveisCache
+    const permanencia = calcularPermanencia(item.entrada_em, item.saida_em);
+    const bloqueado = Number(item.bloqueado) === 1;
+
+    const badgeBloqueioHtml = podeVerSensiveisCache
+        ? `<span class="vis-hist-badge ${bloqueado ? 'vis-hist-badge-bloqueado' : ''}">${bloqueado ? 'Bloqueado' : 'Cadastro Liberado'}</span>`
+        : '';
+
+    const docCardHtml = podeVerSensiveisCache
         ? `
-            <p style="margin: 4px 0;"><strong>Documento:</strong> ${escaparHtml(formatarDocumentoExibicao(item.tipo_documento, item.numero_documento))}</p>
-            <p style="margin: 4px 0;"><strong>Cadastro:</strong> ${Number(item.bloqueado) === 1 ? 'Bloqueado' : 'Liberado'}</p>
+            <div class="vis-hist-item">
+                <span class="vis-hist-label">Documento</span>
+                <span class="vis-hist-valor">${escaparHtml(formatarDocumentoExibicao(item.tipo_documento, item.numero_documento))}</span>
+            </div>
         `
         : '';
 
     cardDetalheSaida.innerHTML = `
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px;">
+        <div class="vis-hist-card-topo">
             <div>
-                <h3 style="margin: 0; font-size: 1.15rem; font-weight: 700; color: var(--primary);">${escaparHtml(item.nome)}</h3>
-                <small style="color: var(--text-muted); font-weight: 600;">${escaparHtml(item.tipo_visitante || 'Visitante')} • ${escaparHtml(item.status_saida)}</small>
+                <h3 class="vis-hist-card-titulo">${escaparHtml(item.nome)}</h3>
+                <div class="vis-hist-card-sub">
+                    <span class="vis-hist-badge">${escaparHtml(item.tipo_visitante || 'Visitante')}</span>
+                    <span class="vis-hist-badge vis-hist-badge-saida">${escaparHtml(item.status_saida || 'Saída registrada')}</span>
+                    ${badgeBloqueioHtml}
+                    <span class="vis-hist-badge">#${escaparHtml(item.id_movimentacao)}</span>
+                </div>
             </div>
-            <button type="button" id="btnFecharCardSaida" style="padding: 6px 12px; border-radius: 6px; background: #e2e8f0; color: #0f172a; font-weight: 600; cursor: pointer;">Fechar</button>
+            <button type="button" id="btnFecharCardSaida">Fechar</button>
         </div>
-        ${dadosSensiveisHtml}
-        <p style="margin: 4px 0;"><strong>Destino:</strong> ${destino}</p>
-        <p style="margin: 4px 0;"><strong>Veículo:</strong> ${veiculo}</p>
-        <p style="margin: 4px 0;"><strong>Entrada:</strong> ${escaparHtml(formatarDataHora(item.entrada_em))}</p>
-        <p style="margin: 4px 0;"><strong>Saída:</strong> ${escaparHtml(formatarDataHora(item.saida_em))}</p>
-        <p style="margin: 4px 0;"><strong>Observação:</strong> ${escaparHtml(item.obs || '-')}</p>
+
+        <div class="vis-hist-grade">
+            ${docCardHtml}
+            <div class="vis-hist-item">
+                <span class="vis-hist-label">Destino</span>
+                <span class="vis-hist-valor">${destino}</span>
+            </div>
+            <div class="vis-hist-item">
+                <span class="vis-hist-label">Veículo</span>
+                <span class="vis-hist-valor">${veiculo}</span>
+            </div>
+            <div class="vis-hist-item">
+                <span class="vis-hist-label">Entrada</span>
+                <span class="vis-hist-valor">${escaparHtml(formatarDataHora(item.entrada_em))}</span>
+            </div>
+            <div class="vis-hist-item">
+                <span class="vis-hist-label">Saída</span>
+                <span class="vis-hist-valor">${escaparHtml(formatarDataHora(item.saida_em))}</span>
+            </div>
+            <div class="vis-hist-item">
+                <span class="vis-hist-label">Permanência</span>
+                <span class="vis-hist-valor">${escaparHtml(permanencia)}</span>
+            </div>
+        </div>
+
+        <div class="vis-hist-obs-box">
+            <span class="vis-hist-label">Observação</span>
+            <div class="vis-hist-valor">${escaparHtml(item.obs || 'Nenhuma observação registrada.')}</div>
+        </div>
     `;
 
     cardDetalheSaida.classList.remove('escondido');
@@ -110,32 +169,32 @@ function renderizarCabecalho(podeVerSensiveis) {
     if (podeVerSensiveis) {
         theadVisitantesHist.innerHTML = `
             <tr>
-                <th colspan="3">Pessoa</th>
-                <th colspan="4">Movimentação / Ação</th>
+                <th colspan="3">Pessoa &amp; Destino</th>
+                <th colspan="4">Movimentação &amp; Detalhes</th>
             </tr>
             <tr>
                 <th>Nome / Tipo</th>
                 <th>Documento</th>
                 <th>Destino</th>
-                <th>Entrada</th>
+                <th>Entrada / Permanência</th>
                 <th>Saída</th>
                 <th>Veículo / Obs.</th>
-                <th>Card</th>
+                <th>Ação</th>
             </tr>
         `;
     } else {
         theadVisitantesHist.innerHTML = `
             <tr>
-                <th colspan="2">Pessoa</th>
-                <th colspan="4">Movimentação / Ação</th>
+                <th colspan="2">Pessoa &amp; Destino</th>
+                <th colspan="4">Movimentação &amp; Detalhes</th>
             </tr>
             <tr>
                 <th>Nome / Tipo</th>
                 <th>Destino</th>
-                <th>Entrada</th>
+                <th>Entrada / Permanência</th>
                 <th>Saída</th>
                 <th>Veículo / Obs.</th>
-                <th>Card</th>
+                <th>Ação</th>
             </tr>
         `;
     }
@@ -167,6 +226,12 @@ function renderizarLinhas(registros, podeVerSensiveis) {
             r.numero_lote ? `Lote: ${escaparHtml(r.numero_lote)}` : null,
         ].filter(Boolean).join(' • ') || '-';
 
+        const permanencia = calcularPermanencia(r.entrada_em, r.saida_em);
+        const entradaHtml = `
+            <span>${escaparHtml(formatarDataHora(r.entrada_em))}</span><br>
+            <small>Permanência: ${escaparHtml(permanencia)}</small>
+        `;
+
         const veiculoObs = [
             r.numero_placa ? `Placa: ${escaparHtml(r.numero_placa)}` : null,
             r.veiculo_modelo ? escaparHtml(r.veiculo_modelo) : null,
@@ -178,20 +243,19 @@ function renderizarLinhas(registros, podeVerSensiveis) {
                 type="button"
                 class="btn-abrir-card-saida"
                 data-id-mov="${r.id_movimentacao}"
-                style="padding: 6px 12px; border-radius: 6px; background: var(--primary); color: #fff; font-weight: 600; cursor: pointer;"
             >Ver card</button>
         `;
 
         if (podeVerSensiveis) {
             const docTexto = formatarDocumentoExibicao(r.tipo_documento, r.numero_documento);
-            const bloqueadoTag = Number(r.bloqueado) === 1 ? ' (Bloqueado)' : '';
+            const bloqueadoTag = Number(r.bloqueado) === 1 ? ' • Bloqueado' : '';
 
             return `
                 <tr>
                     <td>${pessoaHtml}</td>
                     <td>${escaparHtml(docTexto + bloqueadoTag)}</td>
                     <td>${destino}</td>
-                    <td>${escaparHtml(formatarDataHora(r.entrada_em))}</td>
+                    <td>${entradaHtml}</td>
                     <td><strong>${escaparHtml(formatarDataHora(r.saida_em))}</strong></td>
                     <td>${veiculoObs}</td>
                     <td>${btnCardHtml}</td>
@@ -203,7 +267,7 @@ function renderizarLinhas(registros, podeVerSensiveis) {
             <tr>
                 <td>${pessoaHtml}</td>
                 <td>${destino}</td>
-                <td>${escaparHtml(formatarDataHora(r.entrada_em))}</td>
+                <td>${entradaHtml}</td>
                 <td><strong>${escaparHtml(formatarDataHora(r.saida_em))}</strong></td>
                 <td>${veiculoObs}</td>
                 <td>${btnCardHtml}</td>

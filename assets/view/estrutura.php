@@ -85,9 +85,9 @@ $podeGerenciar = in_array($perfil, ['desenvolvedor', 'sindico_adm'], true);
                         <th>Rua</th>
                         <th>Bloco</th>
                         <th>Lote</th>
-                        <th>Casa(s)</th>
+                        <th>N° Casa</th>
                         <th>Proprietário</th>
-                        <th>Qtd. Casas</th>
+                        <th>Qtd. Pessoas</th>
                     </tr>
                 </thead>
                 <tbody id="tbodyEstrutura">
