@@ -31,6 +31,13 @@
     font-weight: 500;
 }
 
+html,
+body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
 body {
     background-color: var(--bg-app);
     display: flex;
@@ -51,6 +58,7 @@ section,
     width: 100%;
     max-width: 1200px;
     margin: 0 auto;
+    min-width: 0;
 }
 
 /* --- HEADER / NAVEGAÇÃO --- */
@@ -69,7 +77,7 @@ header {
 
 header a,
 header button {
-    font-size: 1.25rem;
+    font-size: 1.15rem;
     cursor: pointer;
     padding: 9px 20px;
     background-color: var(--bg-card);
@@ -79,6 +87,7 @@ header button {
     font-weight: 600;
     color: var(--primary);
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+    max-width: 100%;
 }
 
 header a:hover,
@@ -108,7 +117,7 @@ header button:active {
     flex-direction: column;
     gap: 8px;
     min-width: 260px;
-    max-width: 380px;
+    max-width: min(380px, calc(100vw - 32px));
     opacity: 0;
     transform: translateY(-20px);
     transition: opacity 0.3s ease, transform 0.3s ease;
@@ -139,6 +148,7 @@ header button:active {
     font-size: 0.95rem;
     color: inherit;
     line-height: 1.35;
+    overflow-wrap: break-word;
 }
 
 .barra-progresso-container {
@@ -174,28 +184,8 @@ header button:active {
     animation: animarProgresso var(--duracao-alerta, 4000ms) linear forwards;
 }
 
-@media (max-width: 600px) {
-    header {
-        padding: 12px;
-        gap: 10px;
-    }
-
-    header a,
-    header button {
-        font-size: 1rem;
-        padding: 8px 14px;
-        flex: 1 1 auto;
-        text-align: center;
-    }
-
-    #alerta-global {
-        left: 16px;
-        right: 16px;
-        max-width: none;
-    }
-}
 /* ==========================================================================
-   ESTILOS DE PÁGINAS / FORMULÁRIOS / TABELAS (viewPages.css)
+   ESTILOS DE PÁGINAS / FORMULÁRIOS / TABELAS
    ========================================================================== */
 
 /* --- PADRÃO REUTILIZÁVEL PARA FORMULÁRIOS --- */
@@ -203,10 +193,14 @@ form {
     display: flex;
     flex-direction: column;
     row-gap: 24px;
+    width: 100%;
+    min-width: 0;
 }
 
 /* Cada agrupador (Fieldset) atua como um card branco */
 form fieldset {
+    width: 100%;
+    min-width: 0;
     border: 1px solid var(--border-color);
     background-color: var(--bg-card);
     border-radius: 10px;
@@ -221,9 +215,10 @@ form fieldset {
 /* Título de cada grupo (Legend) estilizado como badge */
 form fieldset legend {
     width: auto;
+    max-width: 100%;
     background-color: var(--primary);
     color: #ffffff;
-    font-size: 1.15rem;
+    font-size: 1.05rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.6px;
@@ -235,26 +230,28 @@ form fieldset legend {
 /* Linhas que organizam os elementos horizontalmente */
 form fieldset > div {
     width: 100%;
+    min-width: 0;
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-start;
-    gap: 18px 22px;
+    gap: 16px 20px;
 }
 
 /* Sub-blocos internos para manter label + campo alinhados */
 form fieldset div div {
-    width: auto;
+    min-width: 0;
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-start;
     align-items: center;
-    gap: 10px;
+    gap: 8px 10px;
     padding: 0;
     background-color: transparent;
 }
 
 /* Linha do toggle "Possui Veículo?" fora de fieldset */
-form > div:has(#possuiVeiculo) {
+form > div:has(#possuiVeiculo),
+form > div:has(#chkVeiculoVisitante) {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -273,7 +270,7 @@ form input[type="password"],
 form input[type="date"],
 form select {
     font-family: inherit;
-    font-size: 1.15rem;
+    font-size: 1.05rem;
     font-weight: 500;
     color: var(--text-main);
     border: 1px solid var(--border-input);
@@ -281,6 +278,8 @@ form select {
     padding: 9px 13px;
     background-color: var(--bg-subtle);
     outline: none;
+    max-width: 100%;
+    min-width: 0;
     transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -316,7 +315,7 @@ form input[type="date"]::-webkit-calendar-picker-indicator:hover {
 
 /* Labels descritivos */
 form label {
-    font-size: 1.15rem;
+    font-size: 1.05rem;
     font-weight: 600;
     color: var(--text-muted);
     cursor: pointer;
@@ -352,7 +351,7 @@ form input[type="checkbox"]:checked {
 form button[type="submit"] {
     background-color: var(--accent);
     color: #ffffff;
-    font-size: 1.25rem;
+    font-size: 1.15rem;
     font-weight: 600;
     letter-spacing: 0.5px;
     padding: 12px 32px;
@@ -379,7 +378,15 @@ form button[type="submit"]:disabled {
     cursor: not-allowed;
 }
 
-/* --- PADRÃO PARA TABELAS DO SISTEMA --- */
+/* --- PADRÃO PARA TABELAS DO SISTEMA (RESPONSIVO) --- */
+.tabela-wrapper,
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 10px;
+}
+
 section table {
     width: 100%;
     border-collapse: collapse;
@@ -400,7 +407,7 @@ section td {
 section thead tr:first-child th {
     background-color: var(--primary);
     color: #ffffff;
-    font-size: 1.15rem;
+    font-size: 1.05rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -437,14 +444,84 @@ section tbody tr:hover {
 section tbody td:last-child {
     font-family: Consolas, Monaco, 'Courier New', monospace;
     font-weight: 700;
-    font-size: 1.15rem;
+    font-size: 1.05rem;
     color: var(--primary-hover);
     letter-spacing: 0.6px;
 }
 
+/* --- BREAKPOINTS RESPONSIVOS GLOBAIS --- */
+@media (max-width: 768px) {
+    section,
+    .tela-spa {
+        padding: 16px 14px;
+    }
+
+    /* Permite rolagem horizontal na própria tabela quando houver muitas colunas */
+    section > table {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    section th,
+    section td {
+        padding: 10px 12px;
+        font-size: 0.92rem;
+    }
+}
+
 @media (max-width: 640px) {
+    body {
+        row-gap: 16px;
+    }
+
+    header {
+        padding: 12px;
+        gap: 10px;
+    }
+
+    header a,
+    header button {
+        font-size: 0.98rem;
+        padding: 8px 14px;
+        flex: 1 1 auto;
+        text-align: center;
+    }
+
+    #alerta-global {
+        top: 12px;
+        left: 12px;
+        right: 12px;
+        min-width: 0;
+        max-width: none;
+    }
+
+    form {
+        row-gap: 18px;
+    }
+
     form fieldset {
-        padding: 18px 16px;
+        padding: 16px 14px;
+        row-gap: 14px;
+    }
+
+    form fieldset legend {
+        font-size: 0.95rem;
+        padding: 5px 14px;
+    }
+
+    form fieldset > div {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    form fieldset div div {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
     }
 
     form input[type="text"],
@@ -452,12 +529,17 @@ section tbody td:last-child {
     form input[type="email"],
     form input[type="password"],
     form input[type="date"],
-    form select,
-    form label {
+    form select {
+        width: 100%;
         font-size: 1rem;
+    }
+
+    form label {
+        font-size: 0.95rem;
     }
 
     form button[type="submit"] {
         width: 100%;
+        font-size: 1.05rem;
     }
 }

@@ -1,22 +1,42 @@
+/* ==========================================================================
+   ESTILOS DE PÁGINAS ESPECÍFICAS (viewPages.css)
+   ========================================================================== */
+
+/* --- DESTINO DE VISITANTES --- */
 .destino-linha {
     display: flex;
     flex-wrap: wrap;
     gap: 16px;
     margin-bottom: 16px;
+    width: 100%;
+    min-width: 0;
+}
+
+.destino-linha:last-child {
+    margin-bottom: 0;
 }
 
 .destino-linha-tripla {
     display: grid;
-    grid-template-columns: repeat(3, minmax(150px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
+    width: 100%;
 }
 
 .destino-campo {
     position: relative;
     display: flex;
     flex-direction: column;
+    align-items: stretch;
     gap: 6px;
     flex: 1 1 220px;
+    min-width: 0;
+}
+
+.destino-campo select,
+.destino-campo input {
+    width: 100%;
+    min-width: 0;
 }
 
 .sugestoes-pessoa {
@@ -60,11 +80,13 @@
     font-weight: 600;
     color: #0f172a;
     font-size: 0.95rem;
+    overflow-wrap: break-word;
 }
 
 .sugestao-meta {
     font-size: 0.84rem;
     color: #475569;
+    overflow-wrap: break-word;
 }
 
 .sugestao-vazia {
@@ -73,10 +95,11 @@
     color: #64748b;
 }
 
+/* --- BLOQUINHOS DE RESUMO (PESSOAS DA UNIDADE + ENDEREÇO) --- */
 .resumo-destino {
     width: 100%;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
     gap: 12px;
     padding: 14px 16px;
     border-radius: 12px;
@@ -91,20 +114,28 @@
     padding: 10px 12px;
     display: flex;
     flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
     gap: 4px;
+    min-width: 0;
 }
 
 .resumo-label {
-    font-size: 0.75rem;
+    font-size: 0.74rem;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     color: #64748b;
+    overflow-wrap: break-word;
 }
 
 .resumo-valor {
-    font-size: 0.95rem;
+    font-size: 0.96rem;
     font-weight: 600;
     color: #0f172a;
+    overflow-wrap: break-word;
+    word-break: break-word;
 }
 
 /* Card de resumo dinâmico no cadastro */
@@ -128,17 +159,13 @@
     font-size: 1rem;
     color: var(--text-main);
     margin: 5px 0;
+    overflow-wrap: break-word;
 }
 
-@media (max-width: 720px) {
-    .destino-linha-tripla {
-        grid-template-columns: 1fr;
-    }
-}
-
+/* --- PÁTIO --- */
 .patio-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
     gap: 20px;
 }
 
@@ -150,6 +177,7 @@
     display: flex;
     flex-direction: column;
     gap: 14px;
+    min-width: 0;
     box-shadow: 0 4px 10px rgba(15, 23, 42, 0.05);
 }
 
@@ -157,7 +185,8 @@
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 10px 12px;
     padding-bottom: 12px;
     border-bottom: 1px solid var(--border-color);
 }
@@ -176,9 +205,10 @@
 }
 
 .patio-nome {
-    font-size: 1.25rem;
+    font-size: 1.2rem;
     font-weight: 700;
     color: var(--primary-hover);
+    overflow-wrap: break-word;
 }
 
 .patio-entrada {
@@ -203,13 +233,14 @@
 }
 
 .patio-linha {
-    font-size: 1rem;
+    font-size: 0.98rem;
     color: var(--text-main);
     line-height: 1.4;
+    overflow-wrap: break-word;
 }
 
 .patio-linha strong {
-    font-weight: 600;
+    font-weight: bold;
     color: var(--primary);
 }
 
@@ -224,9 +255,10 @@
 }
 
 .patio-obs-texto {
-    font-size: 0.98rem;
+    font-size: 0.95rem;
     color: var(--text-main);
     line-height: 1.4;
+    overflow-wrap: break-word;
 }
 
 .patio-vazio {
@@ -287,13 +319,16 @@
     cursor: not-allowed;
 }
 
+/* --- LOGIN E USUÁRIOS --- */
 .campo-senha-wrapper {
     position: relative;
     display: inline-flex;
     align-items: center;
+    max-width: 100%;
 }
 
 .campo-senha-wrapper input {
+    width: 100%;
     padding-right: 44px;
 }
 
@@ -384,7 +419,6 @@
     background-color: rgba(15, 23, 42, 0.04);
 }
 
-
 /* --- PAINEL DO MENU INICIAL (inicio.php) --- */
 .inicio-painel {
     display: flex;
@@ -399,7 +433,7 @@
 }
 
 .grupo-menu h2 {
-    font-size: 1.6rem;
+    font-size: 1.5rem;
     font-weight: 900;
     color: var(--primary);
     padding-bottom: 6px;
@@ -408,7 +442,7 @@
 
 .grade-menu {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     gap: 16px;
 }
 
@@ -514,6 +548,7 @@
     font-weight: 600;
     color: var(--text-muted);
     min-height: 1.1em;
+    overflow-wrap: break-word;
 }
 
 .salao-acoes-form {
@@ -524,36 +559,6 @@
 
 .salao-section #btnSalvarReserva {
     min-width: 210px;
-}
-
-@media (max-width: 900px) {
-    .salao-topo-filtros {
-        grid-template-columns: 1fr;
-    }
-
-    .salao-campos-grid {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .salao-campo-destaque,
-    .salao-campo-obs {
-        grid-column: span 2;
-    }
-}
-
-@media (max-width: 600px) {
-    .salao-campos-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .salao-campo-destaque,
-    .salao-campo-obs {
-        grid-column: span 1;
-    }
-
-    .salao-section #btnSalvarReserva {
-        width: 100%;
-    }
 }
 
 .salao-detalhe-card {
@@ -736,4 +741,124 @@
     height: 14px;
     border-radius: 4px;
     border: 1px solid #94a3b8;
+}
+
+/* --- BREAKPOINTS RESPONSIVOS (viewPages.css) --- */
+@media (max-width: 900px) {
+    .salao-topo-filtros {
+        grid-template-columns: 1fr;
+    }
+
+    .salao-campos-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .salao-campo-destaque,
+    .salao-campo-obs {
+        grid-column: span 2;
+    }
+}
+
+@media (max-width: 720px) {
+    .destino-linha-tripla {
+        grid-template-columns: 1fr;
+    }
+
+    .resumo-destino {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .campo-senha-wrapper {
+        width: 100%;
+    }
+}
+
+@media (max-width: 600px) {
+    .salao-section .salao-form fieldset,
+    .calendario-card {
+        padding: 16px 14px;
+    }
+
+    .salao-campos-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .salao-campo-destaque,
+    .salao-campo-obs {
+        grid-column: span 1;
+    }
+
+    .salao-section #btnSalvarReserva,
+    #btnAtualizarPatio {
+        width: 100%;
+    }
+
+    .acoes-edicao-usuario {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .acoes-edicao-usuario button,
+    .btn-editar-usuario {
+        width: 100%;
+    }
+
+    .calendario-topo {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .calendario-topo h2 {
+        order: -1;
+        width: 100%;
+        font-size: 1.15rem;
+    }
+
+    .calendario-nav-btn {
+        flex: 1 1 0;
+        text-align: center;
+        padding: 8px 10px;
+        font-size: 0.9rem;
+    }
+
+    .calendario-semana,
+    .calendario-dias {
+        gap: 4px;
+    }
+
+    .calendario-semana {
+        font-size: 0.78rem;
+    }
+
+    .cal-dia {
+        min-height: 58px;
+        padding: 6px 4px;
+        align-items: center;
+    }
+
+    .cal-dia-numero {
+        font-size: 0.9rem;
+    }
+
+    .cal-dia-tag {
+        font-size: 0.65rem;
+        padding: 1px 4px;
+    }
+
+    .grupo-menu h2 {
+        font-size: 1.3rem;
+    }
+
+    .grade-menu,
+    .patio-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 420px) {
+    .resumo-destino {
+        grid-template-columns: 1fr;
+    }
 }

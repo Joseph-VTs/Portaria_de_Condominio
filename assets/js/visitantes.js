@@ -27,6 +27,7 @@ const inputObsVisitante = document.getElementById('inputObsVisitante');
 
 let todosDestinos = [];
 let sugestoesAtuais = [];
+let pessoaFocoId = null;
 
 async function lerJsonSeguro(resp) {
     const texto = await resp.text();
@@ -45,13 +46,28 @@ function escaparHtml(valor) {
         .replace(/"/g, '&quot;');
 }
 
+function obterPessoasDaUnidade(destino) {
+    if (Array.isArray(destino?.pessoas_unidade) && destino.pessoas_unidade.length > 0) {
+        return destino.pessoas_unidade;
+    }
+    if (destino?.nome_pessoa) {
+        return [{
+            id_pessoa: destino.id_pessoa ?? null,
+            nome_pessoa: destino.nome_pessoa,
+            papel_unidade: destino.tipo_pessoa || '',
+        }];
+    }
+    return [];
+}
+
 function formatarTextoDestino(d) {
-    const nome = d.nome_pessoa || 'Sem morador/proprietário';
+    const pessoas = obterPessoasDaUnidade(d).map((p) => p.nome_pessoa).filter(Boolean);
+    const nomes = pessoas.length ? pessoas.join(', ') : (d.nome_pessoa || 'Sem morador/proprietário');
     const rua = d.nome_rua || '-';
     const casa = d.numero_casa && d.numero_casa !== '-' ? `Casa ${d.numero_casa}` : 'Sem casa';
     const bloco = d.bloco ? `Bloco ${d.bloco}` : 'Sem bloco';
     const lote = d.numero_lote != null ? `Lote ${d.numero_lote}` : 'Sem lote';
-    return `${nome} — ${rua} — ${casa} — ${bloco} — ${lote}`;
+    return `${nomes} — ${rua} — ${casa} — ${bloco} — ${lote}`;
 }
 
 function atualizarResumoDestino() {
@@ -65,16 +81,28 @@ function atualizarResumoDestino() {
     const destino = todosDestinos.find((item) => String(item.id_lote) === String(idSelecionado));
     if (!destino) return;
 
-    const cards = [
-        { label: 'Pessoa', valor: destino.nome_pessoa || 'Não informado' },
+    const pessoas = obterPessoasDaUnidade(destino);
+
+    // Cada pessoa vira um card idêntico aos de endereço: tipo no topo (resumo-label) e nome embaixo (resumo-valor)
+    const cardsPessoas = pessoas.length
+        ? pessoas.map((p) => ({
+            label: p.papel_unidade || p.tipo_pessoa || 'Morador',
+            valor: p.nome_pessoa || 'Não informado',
+        }))
+        : [{ label: 'Pessoa', valor: 'Não informado' }];
+
+    // Depois, no final, os detalhes do endereço
+    const cardsEndereco = [
         { label: 'Rua', valor: destino.nome_rua || '-' },
         { label: 'Nº da Casa', valor: destino.numero_casa && destino.numero_casa !== '-' ? destino.numero_casa : '-' },
         { label: 'Bloco', valor: destino.bloco || '-' },
         { label: 'Nº do Lote', valor: destino.numero_lote ?? '-' },
     ];
 
+    const todosCards = [...cardsPessoas, ...cardsEndereco];
+
     resumoDestinoSelecionado.classList.remove('escondido');
-    resumoDestinoSelecionado.innerHTML = cards
+    resumoDestinoSelecionado.innerHTML = todosCards
         .map(
             (c) => `
             <div class="resumo-card">
@@ -109,12 +137,12 @@ function renderizarSugestoes(lista) {
 
     listaSugestoesPessoa.innerHTML = lista
         .slice(0, 12)
-        .map((d, idx) => {
-            const nome = d.nome_pessoa || 'Sem morador/proprietário';
-            const rua = d.nome_rua || '-';
-            const casa = d.numero_casa && d.numero_casa !== '-' ? d.numero_casa : '-';
-            const bloco = d.bloco || '-';
-            const lote = d.numero_lote ?? '-';
+        .map((item, idx) => {
+            const nome = item.nome_exibicao || item.destino.nome_pessoa || 'Sem morador/proprietário';
+            const rua = item.destino.nome_rua || '-';
+            const casa = item.destino.numero_casa && item.destino.numero_casa !== '-' ? item.destino.numero_casa : '-';
+            const bloco = item.destino.bloco || '-';
+            const lote = item.destino.numero_lote ?? '-';
 
             return `
                 <button type="button" class="sugestao-item" data-idx="${idx}">
@@ -126,11 +154,13 @@ function renderizarSugestoes(lista) {
         .join('');
 }
 
-function selecionarSugestao(destino) {
-    if (!destino) return;
+function selecionarSugestao(itemSugestao) {
+    if (!itemSugestao || !itemSugestao.destino) return;
+    const destino = itemSugestao.destino;
 
+    pessoaFocoId = itemSugestao.id_pessoa ?? null;
     filtroRuaDestino.value = destino.id_rua ? String(destino.id_rua) : '';
-    filtroNomeDestino.value = destino.nome_pessoa || '';
+    filtroNomeDestino.value = itemSugestao.nome_exibicao || destino.nome_pessoa || '';
     esconderSugestoes();
 
     filtrarDestinos({
@@ -167,13 +197,38 @@ function filtrarDestinos(overrides = {}) {
 
     const baseRuaENome = todosDestinos.filter((d) => {
         const bateRua = !ruaId || String(d.id_rua) === ruaId;
-        const nomePessoa = (d.nome_pessoa || '').toLowerCase();
-        const bateNome = !termoNome || nomePessoa.includes(termoNome);
+        const pessoas = obterPessoasDaUnidade(d);
+        const nomesCombinados = [
+            d.nome_pessoa || '',
+            ...pessoas.map((p) => p.nome_pessoa || ''),
+        ].join(' ').toLowerCase();
+
+        const bateNome = !termoNome || nomesCombinados.includes(termoNome);
         return bateRua && bateNome;
     });
 
     if (document.activeElement === filtroNomeDestino && termoNome) {
-        renderizarSugestoes(baseRuaENome);
+        const sugestoes = [];
+        for (const d of baseRuaENome) {
+            const pessoas = obterPessoasDaUnidade(d);
+            const casadas = pessoas.filter((p) => (p.nome_pessoa || '').toLowerCase().includes(termoNome));
+            if (casadas.length > 0) {
+                for (const p of casadas) {
+                    sugestoes.push({
+                        id_pessoa: p.id_pessoa ?? null,
+                        nome_exibicao: p.nome_pessoa,
+                        destino: d,
+                    });
+                }
+            } else {
+                sugestoes.push({
+                    id_pessoa: null,
+                    nome_exibicao: d.nome_pessoa || 'Sem morador/proprietário',
+                    destino: d,
+                });
+            }
+        }
+        renderizarSugestoes(sugestoes);
     }
 
     const casasDisponiveis = Array.from(
@@ -281,8 +336,14 @@ document.addEventListener('click', (e) => {
 });
 
 chkVeiculoVisitante.addEventListener('change', alternarVeiculo);
-filtroRuaDestino.addEventListener('change', () => filtrarDestinos());
-filtroNomeDestino.addEventListener('input', () => filtrarDestinos());
+filtroRuaDestino.addEventListener('change', () => {
+    pessoaFocoId = null;
+    filtrarDestinos();
+});
+filtroNomeDestino.addEventListener('input', () => {
+    pessoaFocoId = null;
+    filtrarDestinos();
+});
 filtroNomeDestino.addEventListener('focus', () => {
     if (filtroNomeDestino.value.trim()) {
         filtrarDestinos();
@@ -338,6 +399,7 @@ formVisitante.addEventListener('submit', async (e) => {
         }
 
         mostrarAlerta(resultado.mensagem || 'Entrada registrada!', 'sucesso');
+        pessoaFocoId = null;
         formVisitante.reset();
         esconderSugestoes();
         alternarVeiculo();
